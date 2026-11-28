@@ -1,0 +1,6 @@
+@Flipr_HostAddress = http://localhost:5023
+
+GET {{Flipr_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
