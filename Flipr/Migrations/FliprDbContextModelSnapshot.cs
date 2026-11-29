@@ -16,7 +16,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128225757_AddModels";
+    public override string LastMigrationId => "20261129212002_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -57,9 +57,8 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("PurchaseTransactionId")
                     .HasColumnType("integer");
 
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -83,9 +82,8 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Notes")
                     .HasColumnType("text");
 
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -115,17 +113,15 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("Price")
                     .HasColumnType("numeric");
 
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
 
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
                 b.Property<string>("Url")
                     .HasColumnType("text");
@@ -181,9 +177,8 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("SoldAt")
                     .HasColumnType("date");
 
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
 
                 b.Property<int>("TransactionId")
                     .HasColumnType("integer");
@@ -223,9 +218,8 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("PotId")
                     .HasColumnType("integer");
 
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 

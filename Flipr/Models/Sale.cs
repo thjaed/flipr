@@ -1,3 +1,5 @@
+using Flipr.Enums;
+
 namespace Flipr.Models;
 
 public class Sale
@@ -10,7 +12,7 @@ public class Sale
     public decimal ShippingCost { get; set; }
     public decimal NetRevenue { get; set; }
     public DateOnly SoldAt { get; set; }
-    public string Status { get; set; } = "";
+    public SaleStatus Status { get; set; }
     public string? Notes { get; set; }
     public int TransactionId { get; set; }
     public required Transaction Transaction { get; set; }

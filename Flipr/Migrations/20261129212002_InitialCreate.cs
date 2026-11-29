@@ -7,15 +7,24 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Flipr.Migrations;
 
 /// <inheritdoc />
-public partial class _20261128225757_AddModels : Migration
+public partial class _20261129212002_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.RenameColumn(
-            name: "SaleTransactionId",
-            table: "Assets",
-            newName: "ListingId");
+        migrationBuilder.CreateTable(
+            name: "Builds",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                Status = table.Column<int>(type: "integer", nullable: false),
+                Notes = table.Column<string>(type: "text", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Builds", x => x.Id);
+            });
 
         migrationBuilder.CreateTable(
             name: "Listing",
@@ -27,11 +36,11 @@ public partial class _20261128225757_AddModels : Migration
                 Description = table.Column<string>(type: "text", nullable: true),
                 Platform = table.Column<string>(type: "text", nullable: true),
                 Url = table.Column<string>(type: "text", nullable: true),
-                Status = table.Column<string>(type: "text", nullable: false),
+                Status = table.Column<int>(type: "integer", nullable: false),
                 Price = table.Column<decimal>(type: "numeric", nullable: false),
                 ListedAt = table.Column<DateOnly>(type: "date", nullable: true),
                 Notes = table.Column<string>(type: "text", nullable: true),
-                Type = table.Column<string>(type: "text", nullable: false)
+                Type = table.Column<int>(type: "integer", nullable: false)
             },
             constraints: table =>
             {
@@ -58,7 +67,7 @@ public partial class _20261128225757_AddModels : Migration
                 Id = table.Column<int>(type: "integer", nullable: false)
                     .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                 Date = table.Column<DateOnly>(type: "date", nullable: false),
-                Type = table.Column<string>(type: "text", nullable: false),
+                Type = table.Column<int>(type: "integer", nullable: false),
                 Description = table.Column<string>(type: "text", nullable: false),
                 Amount = table.Column<decimal>(type: "numeric", nullable: false),
                 Notes = table.Column<string>(type: "text", nullable: true),
@@ -76,6 +85,41 @@ public partial class _20261128225757_AddModels : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "Assets",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                Name = table.Column<string>(type: "text", nullable: false),
+                Type = table.Column<int>(type: "integer", nullable: false),
+                PurchaseCost = table.Column<decimal>(type: "numeric", nullable: false),
+                PurchaseLink = table.Column<string>(type: "text", nullable: true),
+                BuildId = table.Column<int>(type: "integer", nullable: true),
+                PurchaseTransactionId = table.Column<int>(type: "integer", nullable: true),
+                ListingId = table.Column<int>(type: "integer", nullable: true),
+                Notes = table.Column<string>(type: "text", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Assets", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_Assets_Builds_BuildId",
+                    column: x => x.BuildId,
+                    principalTable: "Builds",
+                    principalColumn: "Id");
+                table.ForeignKey(
+                    name: "FK_Assets_Listing_ListingId",
+                    column: x => x.ListingId,
+                    principalTable: "Listing",
+                    principalColumn: "Id");
+                table.ForeignKey(
+                    name: "FK_Assets_Transaction_PurchaseTransactionId",
+                    column: x => x.PurchaseTransactionId,
+                    principalTable: "Transaction",
+                    principalColumn: "Id");
+            });
+
+        migrationBuilder.CreateTable(
             name: "Sale",
             columns: table => new
             {
@@ -87,7 +131,7 @@ public partial class _20261128225757_AddModels : Migration
                 ShippingCost = table.Column<decimal>(type: "numeric", nullable: false),
                 NetRevenue = table.Column<decimal>(type: "numeric", nullable: false),
                 SoldAt = table.Column<DateOnly>(type: "date", nullable: false),
-                Status = table.Column<string>(type: "text", nullable: false),
+                Status = table.Column<int>(type: "integer", nullable: false),
                 Notes = table.Column<string>(type: "text", nullable: true),
                 TransactionId = table.Column<int>(type: "integer", nullable: false)
             },
@@ -106,6 +150,11 @@ public partial class _20261128225757_AddModels : Migration
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Assets_BuildId",
+            table: "Assets",
+            column: "BuildId");
 
         migrationBuilder.CreateIndex(
             name: "IX_Assets_ListingId",
@@ -133,35 +182,19 @@ public partial class _20261128225757_AddModels : Migration
             name: "IX_Transaction_PotId",
             table: "Transaction",
             column: "PotId");
-
-        migrationBuilder.AddForeignKey(
-            name: "FK_Assets_Listing_ListingId",
-            table: "Assets",
-            column: "ListingId",
-            principalTable: "Listing",
-            principalColumn: "Id");
-
-        migrationBuilder.AddForeignKey(
-            name: "FK_Assets_Transaction_PurchaseTransactionId",
-            table: "Assets",
-            column: "PurchaseTransactionId",
-            principalTable: "Transaction",
-            principalColumn: "Id");
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropForeignKey(
-            name: "FK_Assets_Listing_ListingId",
-            table: "Assets");
-
-        migrationBuilder.DropForeignKey(
-            name: "FK_Assets_Transaction_PurchaseTransactionId",
-            table: "Assets");
+        migrationBuilder.DropTable(
+            name: "Assets");
 
         migrationBuilder.DropTable(
             name: "Sale");
+
+        migrationBuilder.DropTable(
+            name: "Builds");
 
         migrationBuilder.DropTable(
             name: "Listing");
@@ -171,18 +204,5 @@ public partial class _20261128225757_AddModels : Migration
 
         migrationBuilder.DropTable(
             name: "Pot");
-
-        migrationBuilder.DropIndex(
-            name: "IX_Assets_ListingId",
-            table: "Assets");
-
-        migrationBuilder.DropIndex(
-            name: "IX_Assets_PurchaseTransactionId",
-            table: "Assets");
-
-        migrationBuilder.RenameColumn(
-            name: "ListingId",
-            table: "Assets",
-            newName: "SaleTransactionId");
     }
 }

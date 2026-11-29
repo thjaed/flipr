@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Flipr.Migrations;
 
 [DbContext(typeof(FliprDbContext))]
-[Migration("20261128225757_AddModels")]
-partial class _20261128225757_AddModels
+[Migration("20261129212002_InitialCreate")]
+partial class _20261129212002_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -55,9 +55,8 @@ partial class _20261128225757_AddModels
                 b.Property<int?>("PurchaseTransactionId")
                     .HasColumnType("integer");
 
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -81,9 +80,8 @@ partial class _20261128225757_AddModels
                 b.Property<string>("Notes")
                     .HasColumnType("text");
 
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -113,17 +111,15 @@ partial class _20261128225757_AddModels
                 b.Property<decimal>("Price")
                     .HasColumnType("numeric");
 
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
 
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
                 b.Property<string>("Url")
                     .HasColumnType("text");
@@ -179,9 +175,8 @@ partial class _20261128225757_AddModels
                 b.Property<DateOnly>("SoldAt")
                     .HasColumnType("date");
 
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
 
                 b.Property<int>("TransactionId")
                     .HasColumnType("integer");
@@ -221,9 +216,8 @@ partial class _20261128225757_AddModels
                 b.Property<int>("PotId")
                     .HasColumnType("integer");
 
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 

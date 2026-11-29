@@ -1,10 +1,12 @@
+using Flipr.Enums;
+
 namespace Flipr.Models;
 
 public class Asset
 {
     public int Id { get; set; }
     public string Name { get; set; } = "";
-    public string Type { get; set; } = "";
+    public AssetType Type { get; set; }
     public decimal PurchaseCost { get; set; }
     public string? PurchaseLink { get; set; }
     public int? BuildId { get; set; }
