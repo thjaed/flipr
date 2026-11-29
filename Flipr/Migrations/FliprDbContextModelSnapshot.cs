@@ -16,7 +16,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129212002_InitialCreate";
+    public override string LastMigrationId => "20261129214458_AddDbSet";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
