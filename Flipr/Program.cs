@@ -42,7 +42,7 @@ app.MapPut("/assets/{id}", (int id, Asset asset, FliprDbContext db) =>
     // update an asset
     Asset? currentAsset = db.Assets.Find(id);
     if (currentAsset == null) return Results.NotFound();
-    
+
     currentAsset.Name = asset.Name;
     currentAsset.Type = asset.Type;
     currentAsset.PurchaseCost = asset.PurchaseCost;
@@ -66,6 +66,47 @@ app.MapDelete("/assets/{id}", (int id, FliprDbContext db) =>
     db.SaveChanges();
 
     return Results.Ok();
+});
+
+app.MapGet("/builds", (FliprDbContext db) =>
+{
+    // get all builds
+    List<Build> builds = db.Builds.OrderBy(x => x.Id).ToList();
+    return Results.Ok(builds);
+});
+
+app.MapPost("/builds", (Build build, FliprDbContext db) =>
+{
+    // add a build
+    db.Builds.Add(build);
+    db.SaveChanges();
+
+    return Results.Ok(build);
+});
+
+app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
+{
+    // get all assets assigned to a build
+    Build? build = db.Builds.Find(build_id);
+    if (build == null) return Results.NotFound();
+
+    var assets = db.Assets
+                    .Where(x => x.BuildId == build_id)
+                    .Select(x => new {
+                        x.Id,
+                        x.Name,
+                        x.Type,
+                        x.PurchaseCost,
+                        x.PurchaseLink,
+                        x.BuildId,
+                        x.PurchaseTransactionId,
+                        x.ListingId,
+                        x.Notes
+                        })
+                    .OrderBy(x => x.Id)
+                    .ToList();
+
+    return Results.Ok(assets);
 });
 
 app.Run();
