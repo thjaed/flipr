@@ -2,6 +2,7 @@ using Flipr.Data;
 using Flipr.Models;
 using Microsoft.EntityFrameworkCore;
 
+var  MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -11,6 +12,14 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<FliprDbContext>(options =>
     options.UseNpgsql("Host=localhost;Port=5432;Database=flipr;Username=flipr;Password=fliprpassword"));
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyAllowSpecificOrigins,
+                      policy =>
+                      {
+                          policy.WithOrigins("http://localhost:5173").AllowAnyHeader();
+                      });
+});
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -20,6 +29,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors(MyAllowSpecificOrigins);
 
 app.MapGet("/assets", (FliprDbContext db) =>
 {
