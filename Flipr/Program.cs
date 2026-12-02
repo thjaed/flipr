@@ -85,9 +85,11 @@ app.MapGet("/builds", (FliprDbContext db) =>
     return Results.Ok(builds);
 });
 
-app.MapPost("/builds", (Build build, FliprDbContext db) =>
+app.MapPost("/builds", (FliprDbContext db) =>
 {
     // add a build
+    Build build = new Build();
+    
     db.Builds.Add(build);
     db.SaveChanges();
 
