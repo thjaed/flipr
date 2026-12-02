@@ -17,3 +17,8 @@ public class Asset
     public Listing? Listing { get; set; }
     public string? Notes { get; set; }
 }
+
+public class AssetDto
+{
+    public List<int> asset_ids { get; set; } = [];
+}

@@ -1,6 +1,9 @@
+using System.Globalization;
 using Flipr.Data;
 using Flipr.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
+
 
 var  MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
@@ -119,6 +122,19 @@ app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
                     .ToList();
 
     return Results.Ok(assets);
+});
+
+
+app.MapPost("/builds/{build_id}/assets", (int build_id, AssetDto asset_dto, FliprDbContext db) =>
+{
+    // assign a list of assets to a build
+    List<int> ids = asset_dto.asset_ids;
+    List<Asset> assets = db.Assets.Where(x => ids.Contains(x.Id)).ToList();
+
+    foreach (Asset asset in assets) asset.BuildId = build_id;
+    db.SaveChanges();
+
+    return Results.Ok();
 });
 
 app.Run();
