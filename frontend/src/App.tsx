@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { type Asset } from "./models/Asset.ts";
 import { type Build } from "./models/Build.ts";
+import AssetCreationPopup from "./components/AssetCreationPopup.tsx";
 
 function App() {
   const [assets, setAssets] = useState<Asset[]>();
   const [builds, setBuilds] = useState<Build[]>();
-  const [assetInput, setAssetInput] = useState("");
   const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
   const [buildIdInput, setBuildIdInput] = useState("");
+  const [isAssetPopupOpen, setIsAssetPopupOpen] = useState<boolean>(false);
 
   async function getAssets() {
     const response = await fetch("http://localhost:5023/assets");
@@ -33,18 +34,17 @@ function App() {
     getBuilds();
   }, [])
 
-  async function createAsset() {
+  async function createAsset(assetName: string) {
     const response = await fetch("http://localhost:5023/assets", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ "name": assetInput }),
+      body: JSON.stringify({ "name": assetName }),
     })
 
     if (response.status == 200) {
       getAssets()
-      setAssetInput("");
     }
   }
 
@@ -96,13 +96,25 @@ function App() {
 
         {assets?.map((asset: Asset) => (
           <div key={asset.id} className="flex gap-2 p-2">
-            <button onClick={() => deleteAsset(asset.id)} className="bg-gray-300 p-1 hover:cursor-pointer">Delete</button>
+            <button onClick={() => deleteAsset(asset.id)} className="bg-gray-300 p-1 hover:cursor-pointer">
+              Delete
+            </button>
             <p className="text-lg font-bold">{`${asset.name} assigned to ${asset.buildId}`}</p>
           </div>
         ))}
 
-        <input onChange={(e) => setAssetInput(e.target.value)} value={assetInput} placeholder="Asset name" className="border"></input>
-        <button onClick={createAsset} className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer">Create</button>
+        {isAssetPopupOpen ? (
+          <AssetCreationPopup 
+          onClose={() => setIsAssetPopupOpen(false)} 
+          onAssetCreation={(assetName) => {
+            createAsset(assetName);
+            setIsAssetPopupOpen(false);
+          }} />
+        ) : null}
+
+        <button onClick={() => setIsAssetPopupOpen(true)} className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer">
+          Create Asset
+        </button>
       </div>
 
       <div className="my-10 mx-2">
