@@ -35,7 +35,16 @@ app.MapGet("/assets", (FliprDbContext db) =>
 {
     // get all assets
     List<Asset> assets = db.Assets.OrderBy(x => x.Id).ToList();
-    return assets;
+
+    // convert assets to asset DTOs for the frontend
+    List<AssetDto> asset_dtos = [];
+    foreach (Asset asset in assets)
+    {
+        asset_dtos.Add(asset.ToAssetDto());
+    }
+    Console.WriteLine($"asset count {assets.Count()}");
+    Console.WriteLine(asset_dtos.Count());
+    return asset_dtos;
 });
 
 app.MapPost("/assets", (Asset asset, FliprDbContext db) =>
@@ -123,10 +132,10 @@ app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
 });
 
 
-app.MapPost("/builds/{build_id}/assets", (int build_id, AssetDto asset_dto, FliprDbContext db) =>
+app.MapPost("/builds/{build_id}/assets", (int build_id, AssetIdListDto assets_dto, FliprDbContext db) =>
 {
     // assign a list of assets to a build
-    List<int> ids = asset_dto.asset_ids;
+    List<int> ids = assets_dto.asset_ids;
     List<Asset> assets = db.Assets.Where(x => ids.Contains(x.Id)).ToList();
 
     foreach (Asset asset in assets) asset.BuildId = build_id;
