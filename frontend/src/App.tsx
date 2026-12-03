@@ -91,28 +91,28 @@ function App() {
 
   return (
     <>
-    <div className="mb-10 mt-4 mx-2">
-      <h1 className="text-2xl font-bold">Your Assets</h1>
+      <div className="mb-10 mt-4 mx-2">
+        <h1 className="text-2xl font-bold">Your Assets</h1>
 
-      {assets?.map((asset: Asset) => (
-        <div key={asset.id} className="flex gap-2 p-2">
-          <button onClick={() => deleteAsset(asset.id)} className="bg-gray-300 p-1 hover:cursor-pointer">Delete</button>
-          <p className="text-lg font-bold">{`${asset.name} assigned to ${asset.buildId}`}</p>
-        </div>
-      ))}
+        {assets?.map((asset: Asset) => (
+          <div key={asset.id} className="flex gap-2 p-2">
+            <button onClick={() => deleteAsset(asset.id)} className="bg-gray-300 p-1 hover:cursor-pointer">Delete</button>
+            <p className="text-lg font-bold">{`${asset.name} assigned to ${asset.buildId}`}</p>
+          </div>
+        ))}
 
-      <input onChange={(e) => setAssetInput(e.target.value)} value={assetInput} placeholder="Asset name" className="border"></input>
-      <button onClick={createAsset} className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer">Create</button>
-    </div>
+        <input onChange={(e) => setAssetInput(e.target.value)} value={assetInput} placeholder="Asset name" className="border"></input>
+        <button onClick={createAsset} className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer">Create</button>
+      </div>
 
       <div className="my-10 mx-2">
         <h1 className="text-2xl font-bold">Your Builds</h1>
 
-          {builds?.map((build: Build) => (
-            <div key={build.id} className="flex gap-2 p-2">
-              <p className="text-lg font-bold">{"Build ID " + build.id}</p>
-            </div>
-          ))}
+        {builds?.map((build: Build) => (
+          <div key={build.id} className="flex gap-2 p-2">
+            <p className="text-lg font-bold">{"Build ID " + build.id}</p>
+          </div>
+        ))}
 
         <button onClick={createBuild} className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer">Create New Build</button>
       </div>
