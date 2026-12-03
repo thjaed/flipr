@@ -99,7 +99,7 @@ function App() {
             <button onClick={() => deleteAsset(asset.id)} className="bg-gray-300 p-1 hover:cursor-pointer">
               Delete
             </button>
-            <p className="text-lg font-bold">{`${asset.name} assigned to ${asset.buildId}`}</p>
+            <p className="text-lg font-bold">{`${asset.name} (${asset.assetTypeLabel}) assigned to ${asset.buildId}`}</p>
           </div>
         ))}
 

@@ -1,7 +1,8 @@
 export interface Asset {
     id: number,
     name: string,
-    assetType: string, // replace with enum
+    assetTypeLabel: string,
+    assetTypeValue: string,
     purchaseCost: string,
     purchaseLink: string,
     buildId: number,
