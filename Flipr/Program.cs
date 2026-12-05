@@ -1,6 +1,9 @@
 using Flipr.Data;
+using Flipr.Enums;
 using Flipr.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
+using System.ComponentModel.DataAnnotations;
 
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
@@ -85,6 +88,23 @@ app.MapDelete("/assets/{id}", (int id, FliprDbContext db) =>
     db.SaveChanges();
 
     return Results.Ok();
+});
+
+app.MapGet("/asset-types", () =>
+{
+    List<AssetTypeOption> response = [];
+    
+    foreach (AssetType type in Enum.GetValues<AssetType>())
+    {
+        string value = type.ToString();
+        string? label = type.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
+
+        AssetTypeOption option = new AssetTypeOption{value=value, label=label != null ? label : value};
+
+        response.Add(option);
+    }
+
+    return Results.Ok(response);
 });
 
 app.MapGet("/builds", (FliprDbContext db) =>
