@@ -1,5 +1,6 @@
 using Flipr.Enums;
-using Microsoft.OpenApi;
+using System.Reflection;
+using System.ComponentModel.DataAnnotations;
 
 namespace Flipr.Models;
 
@@ -20,11 +21,12 @@ public class Asset
 
     public AssetDto ToAssetDto()
     {
+        string typeLabel = Type.GetType().GetField(Type.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? "";
         return new AssetDto
         {
             Id = Id,
             Name = Name,
-            AssetTypeLabel = Type.GetDisplayName(),
+            AssetTypeLabel = typeLabel,
             AssetTypeValue = Type.ToString(),
             PurchaseCost = PurchaseCost,
             PurchaseLink = PurchaseLink,
@@ -53,4 +55,21 @@ public class AssetDto
     public int? PurchaseTransactionId { get; set; }
     public int? ListingId { get; set; }
     public string? Notes { get; set; }
+
+    public Asset ToAsset()
+    {
+        AssetType type = Enum.Parse<AssetType>(AssetTypeValue);
+        return new Asset
+        {
+            Id = Id,
+            Name = Name,
+            Type = type,
+            PurchaseCost = PurchaseCost,
+            PurchaseLink = PurchaseLink,
+            BuildId = BuildId,
+            PurchaseTransactionId = PurchaseTransactionId,
+            ListingId = ListingId,
+            Notes = Notes
+        };
+    }
 }

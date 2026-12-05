@@ -34,13 +34,13 @@ function App() {
     getBuilds();
   }, [])
 
-  async function createAsset(assetName: string) {
+  async function createAsset(assetName: string, type: string) {
     const response = await fetch("http://localhost:5023/assets", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ "name": assetName }),
+      body: JSON.stringify({ "name": assetName, "assetTypeValue": type }),
     })
 
     if (response.status == 200) {
@@ -99,18 +99,20 @@ function App() {
             <button onClick={() => deleteAsset(asset.id)} className="bg-gray-300 p-1 hover:cursor-pointer">
               Delete
             </button>
-            <p className="text-lg font-bold">{`${asset.name} (${asset.assetTypeLabel}) assigned to ${asset.buildId}`}</p>
+            <p className="text-lg font-bold">
+              {`${asset.name} (${asset.assetTypeLabel})${asset.buildId ? ` assigned to ${asset.buildId}` : ""}`}
+              </p>
           </div>
         ))}
 
-        {isAssetPopupOpen ? (
+        {isAssetPopupOpen && (
           <AssetCreationPopup 
           onClose={() => setIsAssetPopupOpen(false)} 
-          onAssetCreation={(assetName) => {
-            createAsset(assetName);
+          onAssetCreation={(assetName, type) => {
+            createAsset(assetName, type);
             setIsAssetPopupOpen(false);
-          }} />
-        ) : null}
+          }}/>
+        )}
 
         <button onClick={() => setIsAssetPopupOpen(true)} className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer">
           Create Asset

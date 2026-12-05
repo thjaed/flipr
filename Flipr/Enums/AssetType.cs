@@ -40,7 +40,3 @@ public class AssetTypeOption
     public string value { get; set; } = "";
     public string label { get; set; } = "";
 }
-public class AssetTypeDto
-{
-    List<AssetTypeOption> Types { get; set; } = [];
-}

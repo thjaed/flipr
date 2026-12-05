@@ -45,18 +45,16 @@ app.MapGet("/assets", (FliprDbContext db) =>
     {
         asset_dtos.Add(asset.ToAssetDto());
     }
-    Console.WriteLine($"asset count {assets.Count()}");
-    Console.WriteLine(asset_dtos.Count());
     return asset_dtos;
 });
 
-app.MapPost("/assets", (Asset asset, FliprDbContext db) =>
+app.MapPost("/assets", (AssetDto assetDto, FliprDbContext db) =>
 {
     // add an asset
-    db.Assets.Add(asset);
+    db.Assets.Add(assetDto.ToAsset());
     db.SaveChanges();
 
-    return Results.Ok(asset);
+    return Results.Ok(assetDto);
 });
 
 app.MapPut("/assets/{id}", (int id, Asset asset, FliprDbContext db) =>
