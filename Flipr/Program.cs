@@ -4,7 +4,6 @@ using Flipr.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using System.ComponentModel.DataAnnotations;
-using System.Reflection.Emit;
 
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
@@ -175,6 +174,26 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
     return Results.Ok();
 });
 
+app.MapDelete("/builds/{id}", (int id, FliprDbContext db) =>
+{
+    // delete a build and disassociate its assets
+    Build? build = db.Builds.Find(id);
+    if (build == null) return Results.NotFound();
+
+    // assets assigned to this build
+    List<Asset> assets = db.Assets.Where((x) => x.BuildId == id).ToList();
+
+    foreach (Asset asset in assets)
+    {
+        asset.BuildId = null;
+        asset.Build = null;
+    }
+    db.Builds.Remove(build);
+    db.SaveChanges();
+
+    return Results.Ok();
+});
+
 app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
 {
     // get all assets assigned to a build
@@ -205,7 +224,10 @@ app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
 app.MapPost("/builds/{build_id}/assets", (int build_id, AssetIdListDto assets_dto, FliprDbContext db) =>
 {
     // assign a list of assets to a build
+
     List<int> ids = assets_dto.asset_ids;
+
+    // find assets whos ID is in the list
     List<Asset> assets = db.Assets.Where(x => ids.Contains(x.Id)).ToList();
 
     foreach (Asset asset in assets) asset.BuildId = build_id;

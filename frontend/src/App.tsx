@@ -62,6 +62,18 @@ function App() {
     }
   }
 
+  async function deleteBuild(id: number) {
+    const response = await fetch(`http://localhost:5023/builds/${id}`, {
+      method: "DELETE",
+    })
+
+    if (response.status == 200) {
+      getAssets();
+      getBuilds();
+    }
+  }
+
+
   async function assignAssetsToBuild() {
     console.log(`assigning ${selectedAssetIds}`)
     const response = await fetch(`http://localhost:5023/builds/${buildIdInput}/assets`, {
@@ -115,6 +127,9 @@ function App() {
 
         {builds?.map((build: Build) => (
           <div key={build.id} className="flex gap-2 p-2">
+            <button onClick={() => deleteBuild(build.id)} className="bg-gray-300 p-1 hover:cursor-pointer">
+              Delete
+            </button>
             <p className="text-lg font-bold">{`${build.pcName} - Build ID ${build.id} - Status: ${build.buildStatusLabel}`}</p>
           </div>
         ))}
