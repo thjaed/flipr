@@ -8,7 +8,7 @@ interface AssetCreationPopupProps {
 }
 
 export default function AssetCreationPopup(props: AssetCreationPopupProps) {
-  const [assetInput, setAssetInput] = useState<string>();
+  const [assetInput, setAssetInput] = useState<string>("");
   const [assetTypes, setAssetTypes] = useState<AssetTypeOption[]>([]);
   const [selectedAssetTypeValue, setSelectedAssetTypeValue] =
     useState<string>();

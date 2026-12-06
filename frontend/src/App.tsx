@@ -2,17 +2,20 @@ import { useEffect, useState } from "react";
 import { type Asset } from "./models/Asset.ts";
 import { type Build } from "./models/Build.ts";
 import AssetCreationPopup from "./components/AssetCreationPopup.tsx";
+import BuildCreationPopup from "./components/BuildCreationPopup.tsx";
 
 function App() {
-  const [assets, setAssets] = useState<Asset[]>();
-  const [builds, setBuilds] = useState<Build[]>();
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [builds, setBuilds] = useState<Build[]>([]);
   const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
   const [buildIdInput, setBuildIdInput] = useState("");
   const [isAssetPopupOpen, setIsAssetPopupOpen] = useState<boolean>(false);
+  const [isBuildCreationPopupOpen, setIsBuildCreationPopupOpen] = useState<boolean>(false);
 
   async function getAssets() {
     const response = await fetch("http://localhost:5023/assets");
 
+    console.log(response)
     if (response.status == 200) {
       const assets = await response.json() as Asset[];
       setAssets(assets);
@@ -48,26 +51,14 @@ function App() {
     }
   }
 
-  async function createBuild() {
-    const response = await fetch("http://localhost:5023/builds", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      }
-    })
-
-    if (response.status == 200) {
-      getBuilds();
-    }
-  }
-
   async function deleteAsset(id: number) {
     const response = await fetch(`http://localhost:5023/assets/${id}`, {
       method: "DELETE",
     })
 
     if (response.status == 200) {
-      getAssets()
+      getAssets();
+      getBuilds();
     }
   }
 
@@ -128,7 +119,19 @@ function App() {
           </div>
         ))}
 
-        <button onClick={createBuild} className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer">Create New Build</button>
+        <button onClick={() => setIsBuildCreationPopupOpen(true)} className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer">Create New Build</button>
+
+        {isBuildCreationPopupOpen && (
+          <BuildCreationPopup
+          onClose={() => setIsBuildCreationPopupOpen(false)}
+          onAssetCreation={() => {
+            // fetches builds and assets to update UI
+            getBuilds();
+            getAssets();
+          }}
+          assets={assets}
+          />
+        )}
       </div>
 
       <div className="mx-2 my-10">
@@ -139,8 +142,10 @@ function App() {
             <div key={asset.id} className="flex gap-2 p-2">
               <input type="checkbox" checked={selectedAssetIds.includes(asset.id)} onChange={(e) => {
                 if (e.target.checked) {
+                  // creates a new list with this asset.id added
                   setSelectedAssetIds([...selectedAssetIds, asset.id])
                 } else {
+                  // creates a new list with this asset.id filtered out to remove it
                   setSelectedAssetIds(selectedAssetIds.filter((x) => x !== asset.id))
                 }
               }} />
