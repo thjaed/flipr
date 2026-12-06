@@ -1,7 +1,8 @@
+import type { EnumOption } from "./EnumOption"
+
 export interface Build {
     id: number,
     pcName: string,
-    buildStatusLabel: string,
-    buildStatusValue: string,
+    buildStatus: EnumOption,
     notes: string
 }

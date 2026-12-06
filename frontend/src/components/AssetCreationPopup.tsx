@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Popup from "./Popup";
-import type { AssetTypeOption } from "../models/Asset";
+import type { EnumOption } from "../models/EnumOption";
 
 interface AssetCreationPopupProps {
   onClose: () => void;
@@ -9,7 +9,7 @@ interface AssetCreationPopupProps {
 
 export default function AssetCreationPopup(props: AssetCreationPopupProps) {
   const [assetInput, setAssetInput] = useState<string>("");
-  const [assetTypes, setAssetTypes] = useState<AssetTypeOption[]>([]);
+  const [assetTypes, setAssetTypes] = useState<EnumOption[]>([]);
   const [selectedAssetTypeValue, setSelectedAssetTypeValue] =
     useState<string>();
 
@@ -17,7 +17,7 @@ export default function AssetCreationPopup(props: AssetCreationPopupProps) {
     const response = await fetch("http://localhost:5023/asset-types");
 
     if (response.status == 200) {
-      const types = (await response.json()) as AssetTypeOption[];
+      const types = (await response.json()) as EnumOption[];
       setAssetTypes(types);
     }
   }
@@ -46,7 +46,7 @@ export default function AssetCreationPopup(props: AssetCreationPopupProps) {
             value={selectedAssetTypeValue}
             onChange={(e) => setSelectedAssetTypeValue(e.target.value)}
           >
-            {assetTypes.map((type: AssetTypeOption) => (
+            {assetTypes.map((type: EnumOption) => (
               <option key={type.value} value={type.value}>{type.label}</option>
             ))}
           </select>

@@ -91,14 +91,32 @@ app.MapDelete("/assets/{id}", (int id, FliprDbContext db) =>
 app.MapGet("/asset-types", () =>
 {
     // get a label and value for AssetType enum
-    List<AssetTypeOption> response = [];
+    List<EnumOption> response = [];
     
     foreach (AssetType type in Enum.GetValues<AssetType>())
     {
         string value = type.ToString();
         string? label = type.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
 
-        AssetTypeOption option = new AssetTypeOption{value=value, label=label != null ? label : value};
+        EnumOption option = new EnumOption{value=value, label=label != null ? label : value};
+
+        response.Add(option);
+    }
+
+    return Results.Ok(response);
+});
+
+app.MapGet("/build-statuses", () =>
+{
+    // get a label and value for BuildStatus enum
+    List<EnumOption> response = [];
+    
+    foreach (BuildStatus status in Enum.GetValues<BuildStatus>())
+    {
+        string value = status.ToString();
+        string? label = status.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
+
+        EnumOption option = new EnumOption{value=value, label=label != null ? label : value};
 
         response.Add(option);
     }
@@ -118,11 +136,7 @@ app.MapGet("/builds", (FliprDbContext db) =>
 
         string pcName = pcNames.Count() > 0 ? pcNames[0].Name : "Unnamed Build"; // there should only be one result
 
-        // label for build status enum for UI
-        string statusLabel = build.Status.GetType().GetField(build.Status.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? build.Status.ToString();
-
-        
-        response.Add(new BuildDto{Id=build.Id, PcName=pcName, BuildStatusLabel=statusLabel, BuildStatusValue=build.Status.ToString(), Notes=build.Notes});
+        response.Add(build.ToBuildDto(pcName));
     }
     
     return Results.Ok(response);
@@ -174,6 +188,21 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
     return Results.Ok();
 });
 
+app.MapPut("/builds/{id}", (int id, BuildDto build, FliprDbContext db) =>
+{
+    // update a build
+    Build? currentBuild = db.Builds.Find(id);
+    if (currentBuild == null) return Results.NotFound();
+
+    if (build.Notes != null && build.Notes.Length > 2000) return Results.BadRequest();
+
+    currentBuild.Status = Enum.Parse<BuildStatus>(build.BuildStatus.value);
+    currentBuild.Notes = build.Notes;
+
+    db.SaveChanges();
+
+    return Results.Ok(currentBuild);
+});
 app.MapDelete("/builds/{id}", (int id, FliprDbContext db) =>
 {
     // delete a build and disassociate its assets

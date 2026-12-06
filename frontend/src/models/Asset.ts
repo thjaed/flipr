@@ -10,8 +10,3 @@ export interface Asset {
     listingId: number,
     notes: string
 }
-
-export interface AssetTypeOption {
-    label: string,
-    value: string
-}
