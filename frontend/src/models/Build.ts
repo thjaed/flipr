@@ -1,5 +1,7 @@
 export interface Build {
     id: number,
-    buildStatus: string,
+    pcName: string,
+    buildStatusLabel: string,
+    buildStatusValue: string,
     notes: string
 }

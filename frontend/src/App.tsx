@@ -124,7 +124,7 @@ function App() {
 
         {builds?.map((build: Build) => (
           <div key={build.id} className="flex gap-2 p-2">
-            <p className="text-lg font-bold">{"Build ID " + build.id}</p>
+            <p className="text-lg font-bold">{`${build.pcName} - Build ID ${build.id} - Status: ${build.buildStatusLabel}`}</p>
           </div>
         ))}
 

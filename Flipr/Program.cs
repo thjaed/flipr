@@ -109,7 +109,28 @@ app.MapGet("/builds", (FliprDbContext db) =>
 {
     // get all builds
     List<Build> builds = db.Builds.OrderBy(x => x.Id).ToList();
-    return Results.Ok(builds);
+    List<BuildDto> response = [];
+    foreach (Build build in builds)
+    {
+        // get name of PC associated with the build
+        List<Asset> pcNames = db.Assets.Where((x) => x.BuildId == build.Id && x.Type == AssetType.PC).ToList();
+
+        string pcName;
+        if (pcNames.Count() > 0) // there should only be one result
+        {
+            pcName = pcNames[0].Name;
+        } else
+        {
+            pcName = "Unnamed Build";
+        }
+        // label for build status enum for UI
+        string statusLabel = build.Status.GetType().GetField(build.Status.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? build.Status.ToString();
+
+        
+        response.Add(new BuildDto{Id=build.Id, PcName=pcName, BuildStatusLabel=statusLabel, BuildStatusValue=build.Status.ToString(), Notes=build.Notes});
+    }
+    
+    return Results.Ok(response);
 });
 
 app.MapPost("/builds", (FliprDbContext db) =>

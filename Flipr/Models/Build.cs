@@ -9,3 +9,12 @@ public class Build
     public string? Notes { get; set; }
     public ICollection<Asset> Assets { get; set; } = [];
 }
+
+public class BuildDto
+{
+    public int Id { get; set; }
+    public string PcName { get; set; } = "";
+    public string BuildStatusLabel { get; set; } = "";
+    public string BuildStatusValue { get; set; } = "";
+    public string? Notes { get; set; }
+}
