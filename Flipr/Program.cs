@@ -82,6 +82,17 @@ app.MapDelete("/assets/{id}", (int id, FliprDbContext db) =>
     Asset? asset = db.Assets.Find(id);
     if (asset == null) return Results.NotFound();
 
+    // delete build if asset is a PC
+    Build? build = db.Builds.Find(asset.BuildId);
+    if (asset.Type == AssetType.PC && build != null)
+    {
+        // disassociate other assets from the build
+        List<Asset> assets = db.Assets.Where((x) => x.BuildId == build.Id).ToList();
+        foreach (Asset a in assets) a.BuildId = null;
+        
+        db.Builds.Remove(build);
+    }
+
     db.Assets.Remove(asset);
     db.SaveChanges();
 
@@ -134,9 +145,7 @@ app.MapGet("/builds", (FliprDbContext db) =>
         // get name of PC associated with the build
         List<Asset> pcNames = db.Assets.Where((x) => x.BuildId == build.Id && x.Type == AssetType.PC).ToList();
 
-        string pcName = pcNames.Count() > 0 ? pcNames[0].Name : "Unnamed Build"; // there should only be one result
-
-        response.Add(build.ToBuildDto(pcName));
+        response.Add(build.ToBuildDto());
     }
     
     return Results.Ok(response);
@@ -188,7 +197,7 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
     return Results.Ok();
 });
 
-app.MapPut("/builds/{id}", (int id, BuildDto build, FliprDbContext db) =>
+app.MapPut("/builds/{id}", (int id, BuildUpdateDto build, FliprDbContext db) =>
 {
     // update a build
     Build? currentBuild = db.Builds.Find(id);
@@ -196,12 +205,34 @@ app.MapPut("/builds/{id}", (int id, BuildDto build, FliprDbContext db) =>
 
     if (build.Notes != null && build.Notes.Length > 2000) return Results.BadRequest();
 
-    currentBuild.Status = Enum.Parse<BuildStatus>(build.BuildStatus.value);
-    currentBuild.Notes = build.Notes;
+    if (build.BuildStatus != null)
+    {
+        // update status if it exists
+        currentBuild.Status = Enum.Parse<BuildStatus>(build.BuildStatus.value);
+    }
+    
+    if (build.Notes != null)
+    {
+        // updates notes if it exists
+       currentBuild.Notes = build.Notes; 
+    }
 
+    if (build.AssetIds != null)
+    {
+        // update asset list if it exists
+        // disassociate current assets
+        List<Asset> currentAssets = db.Assets.Where((x) => currentBuild.Id == x.BuildId).ToList();
+        foreach (Asset currentAsset in currentAssets) currentAsset.BuildId = null;
+
+        List<Asset> assets = db.Assets.Where((x) => build.AssetIds.Contains(x.Id)).ToList();
+        // not every asset ID exists or there are duplicates (count mismatch)
+        if (assets.Count() != build.AssetIds.Count()) return Results.BadRequest();
+
+        foreach (Asset asset in assets) asset.BuildId = id;
+    }
     db.SaveChanges();
 
-    return Results.Ok(currentBuild);
+    return Results.Ok(currentBuild.ToBuildDto());
 });
 app.MapDelete("/builds/{id}", (int id, FliprDbContext db) =>
 {

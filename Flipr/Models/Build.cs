@@ -1,6 +1,7 @@
 using Flipr.Enums;
 using System.Reflection;
 using System.ComponentModel.DataAnnotations;
+using Flipr.Data;
 
 namespace Flipr.Models;
 
@@ -11,9 +12,11 @@ public class Build
     public string? Notes { get; set; }
     public ICollection<Asset> Assets { get; set; } = [];
 
-    public BuildDto ToBuildDto(string pcName)
+    public BuildDto ToBuildDto()
     {
+        string pcName = Assets.SingleOrDefault(x => x.Type == AssetType.PC)?.Name ?? "Unnamed Build";
         string statusLabel = Status.GetType().GetField(Status.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? "";
+        
         return new BuildDto
         {
             Id=Id,
@@ -36,4 +39,11 @@ public class BuildCreationDto
 {
     public int PcAssetId { get; set; }
     public List<int> AssetIds { get; set; } = [];
+}
+
+public class BuildUpdateDto
+{
+    public EnumOption? BuildStatus { get; set; } = new EnumOption{};
+    public string? Notes { get; set; }
+    public List<int>? AssetIds { get; set; } = [];
 }

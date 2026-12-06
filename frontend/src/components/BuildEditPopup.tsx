@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import Popup from "./Popup";
 import type { Build } from "../models/Build";
+import type { Asset } from "../models/Asset";
 import type { EnumOption } from "../models/EnumOption";
 
 interface BuildEditPopupProps {
   onClose: () => void;
   build: Build;
+  assets: Asset[];
   onBuildModification: () => void;
 }
 
@@ -13,7 +15,10 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
   const [buildStatuses, setBuildStatuses] = useState<EnumOption[]>([]);
   const [selectedBuildStatusValue, setSelectedBuildStatusValue] =
     useState<string>();
-  const [noteInput, setNoteInput] = useState<string>(props.build.notes);
+  const [noteInput, setNoteInput] = useState<string>(props.build.notes ?? "");
+  const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
+
+  const assets = props.assets.filter((x) => x.assetTypeValue !== "PC")
 
   async function updateBuild(
     notes: string,
@@ -28,6 +33,7 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
       body: JSON.stringify({
         buildStatus: { Value: buildStatusValue },
         Notes: notes,
+        assetIds: selectedAssetIds
       }),
     });
 
@@ -51,10 +57,24 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
 
   useEffect(() => {
     if (buildStatuses.length > 0 && !selectedBuildStatusValue) {
-        // set the selected build status
+      // set the selected build status
       setSelectedBuildStatusValue(props.build.buildStatus.value);
     }
   }, [buildStatuses]);
+
+  useEffect(() => {
+    if (assets.length > 0 && selectedAssetIds.length == 0) {
+        // mark assoicated assets checked
+        let assetIds = [];
+
+        for (let asset of assets) {
+            if (asset.buildId == props.build.id) {
+                assetIds.push(asset.id)
+            }
+        }
+        setSelectedAssetIds(assetIds);
+    }
+  }, [])
 
   return (
     <Popup onClose={props.onClose}>
@@ -73,6 +93,30 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <p>Assigned Assets</p>
+          {assets.map((asset: Asset) => (
+            <span key={asset.id} className="flex gap-2 p=2">
+              <input
+                type="checkbox"
+                checked={selectedAssetIds.includes(asset.id)}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    // creates a new list with this asset.id added
+                    setSelectedAssetIds([...selectedAssetIds, asset.id]);
+                  } else {
+                    // creates a new list with this asset.id filtered out to remove it
+                    setSelectedAssetIds(
+                      selectedAssetIds.filter((x) => x !== asset.id),
+                    );
+                  }
+                }}
+              ></input>
+              <p>{asset.name}</p>
+            </span>
+          ))}
         </div>
 
         <div className="flex flex-col gap-1">

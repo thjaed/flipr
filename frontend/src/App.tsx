@@ -8,8 +8,6 @@ import BuildEditPopup from "./components/BuildEditPopup.tsx";
 function App() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [builds, setBuilds] = useState<Build[]>([]);
-  const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
-  const [buildIdInput, setBuildIdInput] = useState("");
   const [isAssetPopupOpen, setIsAssetPopupOpen] = useState<boolean>(false);
   const [isBuildCreationPopupOpen, setIsBuildCreationPopupOpen] = useState<boolean>(false);
   const [isBuildEditPopupOpen, setIsBuildEditPopupOpen] = useState<boolean>(false);
@@ -17,7 +15,6 @@ function App() {
   async function getAssets() {
     const response = await fetch("http://localhost:5023/assets");
 
-    console.log(response)
     if (response.status == 200) {
       const assets = await response.json() as Asset[];
       setAssets(assets);
@@ -72,25 +69,6 @@ function App() {
     if (response.status == 200) {
       getAssets();
       getBuilds();
-    }
-  }
-
-
-  async function assignAssetsToBuild() {
-    console.log(`assigning ${selectedAssetIds}`)
-    const response = await fetch(`http://localhost:5023/builds/${buildIdInput}/assets`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ asset_ids: selectedAssetIds })
-    })
-
-    if (response.status == 200) {
-      getAssets()
-      getBuilds()
-      setSelectedAssetIds([])
-      setBuildIdInput("");
     }
   }
 
@@ -154,6 +132,7 @@ function App() {
               <BuildEditPopup
                 onClose={() => setIsBuildEditPopupOpen(false)}
                 build={build}
+                assets={assets}
                 onBuildModification={() => {
                   getBuilds();
                   getAssets();
@@ -181,47 +160,6 @@ function App() {
             assets={assets}
           />
         )}
-      </div>
-
-      <div className="mx-2 my-10">
-        <h1 className="text-2xl font-bold">Asset Assignment</h1>
-
-        <div>
-          {assets?.map((asset: Asset) => (
-            <div key={asset.id} className="flex gap-2 p-2">
-              <input
-                type="checkbox"
-                checked={selectedAssetIds.includes(asset.id)}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    // creates a new list with this asset.id added
-                    setSelectedAssetIds([...selectedAssetIds, asset.id]);
-                  } else {
-                    // creates a new list with this asset.id filtered out to remove it
-                    setSelectedAssetIds(
-                      selectedAssetIds.filter((x) => x !== asset.id),
-                    );
-                  }
-                }}
-              />
-              <p>{asset.name}</p>
-            </div>
-          ))}
-
-          <input
-            onChange={(e) => setBuildIdInput(e.target.value)}
-            value={buildIdInput}
-            className="border"
-            type="number"
-            placeholder="Build ID"
-          ></input>
-          <button
-            onClick={assignAssetsToBuild}
-            className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer"
-          >
-            Assign selected assets to this build
-          </button>
-        </div>
       </div>
     </>
   );
