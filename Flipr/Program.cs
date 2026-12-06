@@ -4,6 +4,7 @@ using Flipr.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using System.ComponentModel.DataAnnotations;
+using System.Reflection.Emit;
 
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
@@ -90,6 +91,7 @@ app.MapDelete("/assets/{id}", (int id, FliprDbContext db) =>
 
 app.MapGet("/asset-types", () =>
 {
+    // get a label and value for AssetType enum
     List<AssetTypeOption> response = [];
     
     foreach (AssetType type in Enum.GetValues<AssetType>())
@@ -115,14 +117,8 @@ app.MapGet("/builds", (FliprDbContext db) =>
         // get name of PC associated with the build
         List<Asset> pcNames = db.Assets.Where((x) => x.BuildId == build.Id && x.Type == AssetType.PC).ToList();
 
-        string pcName;
-        if (pcNames.Count() > 0) // there should only be one result
-        {
-            pcName = pcNames[0].Name;
-        } else
-        {
-            pcName = "Unnamed Build";
-        }
+        string pcName = pcNames.Count() > 0 ? pcNames[0].Name : "Unnamed Build"; // there should only be one result
+
         // label for build status enum for UI
         string statusLabel = build.Status.GetType().GetField(build.Status.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? build.Status.ToString();
 
@@ -133,15 +129,50 @@ app.MapGet("/builds", (FliprDbContext db) =>
     return Results.Ok(response);
 });
 
-app.MapPost("/builds", (FliprDbContext db) =>
+app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
 {
     // add a build
+    
+    List<Asset> pcs = db.Assets.Where((x) => x.Type == AssetType.PC && x.Id == buildDto.PcAssetId).ToList();
+
+    if (pcs.Count != 1)
+    {
+        // PC ID specified doesn't exist or isnt a PC
+        return Results.BadRequest();
+    }
+
+    Asset pc = pcs[0];
+
+    // PC already assigned to another build
+    if (pc.BuildId != null) return Results.Conflict();
+
+    // PC ID in asset IDs
+    if (buildDto.AssetIds.Contains(pc.Id)) return Results.BadRequest();
+
     Build build = new Build();
-
     db.Builds.Add(build);
-    db.SaveChanges();
 
-    return Results.Ok(build);
+    pc.Build = build;
+
+    List<int> ids = buildDto.AssetIds;
+    List<Asset> assets = db.Assets.Where(x => ids.Contains(x.Id)).ToList();
+
+    // not every asset ID exists or there are duplicates (count mismatch)
+    if (assets.Count() != buildDto.AssetIds.Count()) return Results.BadRequest();
+
+    foreach (Asset asset in assets)
+    {   
+        // Asset should not be a PC
+        if (asset.Type == AssetType.PC) return Results.BadRequest();
+
+        // Asset is already assigned to another build
+        if (asset.BuildId != null) return Results.Conflict();
+
+        asset.Build = build;
+    } 
+    
+    db.SaveChanges();
+    return Results.Ok();
 });
 
 app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>

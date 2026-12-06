@@ -18,3 +18,9 @@ public class BuildDto
     public string BuildStatusValue { get; set; } = "";
     public string? Notes { get; set; }
 }
+
+public class BuildCreationDto
+{
+    public int PcAssetId { get; set; }
+    public List<int> AssetIds { get; set; } = [];
+}
