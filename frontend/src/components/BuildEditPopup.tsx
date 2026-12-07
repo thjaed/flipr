@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Popup from "./Popup";
-import type { Build } from "../models/Build";
+import type { Build, BuildUpdateDto } from "../models/Build";
 import type { Asset } from "../models/Asset";
 import type { EnumOption } from "../models/EnumOption";
 import { getBuildStatuses, updateBuild } from "../api/builds";
@@ -21,10 +21,15 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
 
   const assets = props.assets.filter((x) => x.assetTypeValue !== "PC")
 
-  async function handleBuildUpdate() {
+  async function handleBuildUpdate() { // need to fix all build data being wiped
     try {
         if (selectedBuildStatusValue) {
-            await updateBuild(noteInput, selectedBuildStatusValue, selectedAssetIds, props.build.id)
+            const build: BuildUpdateDto = {
+              buildStatusValue: selectedBuildStatusValue,
+              notes: noteInput,
+              assetIds: selectedAssetIds
+            }
+            await updateBuild(props.build.id, build)
             props.onBuildModification()
             props.onClose()
         }

@@ -1,5 +1,5 @@
 import { type EnumOption } from "../models/EnumOption";
-import { type Build } from "../models/Build";
+import { type Build, type BuildCreationDto, type BuildUpdateDto } from "../models/Build";
 
 export async function getBuilds() {
     const response = await fetch("http://localhost:5023/builds");
@@ -12,6 +12,21 @@ export async function getBuilds() {
     }
 }
 
+export async function createBuild(build: BuildCreationDto) {
+    // creates a build with a PC and a list of asset IDs (can be empty)
+    const response = await fetch("http://localhost:5023/builds", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(build),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to create build (${response.status}`)
+    }
+  }
+
 export async function deleteBuild(id: number) {
     const response = await fetch(`http://localhost:5023/builds/${id}`, {
         method: "DELETE",
@@ -22,22 +37,13 @@ export async function deleteBuild(id: number) {
     }
 }
 
-export async function updateBuild(
-    notes: string,
-    buildStatusValue: string,
-    assetIds: number[],
-    id: number,
-) {
+export async function updateBuild(id: number, build: BuildUpdateDto) {
     const response = await fetch(`http://localhost:5023/builds/${id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-            buildStatus: { Value: buildStatusValue },
-            Notes: notes,
-            assetIds: assetIds
-        }),
+        body: JSON.stringify(build),
     });
 
     if (response.ok) {

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import Popup from "./Popup";
 import type { Asset } from "../models/Asset";
+import { createBuild } from "../api/builds";
+import type { BuildCreationDto } from "../models/Build";
 
 interface BuildCreationPopupProps {
   onClose: () => void;
@@ -22,22 +24,15 @@ export default function BuildCreationPopup(props: BuildCreationPopupProps) {
     (x) => x.assetTypeValue !== "PC" && x.buildId === null,
   );
 
-  async function createBuild(pc_id: number, asset_ids: number[]) {
+  async function handleBuildCreation(pc_id: number, asset_ids: number[]) {
     // creates a build with a PC and a list of asset IDs (can be empty)
-    const response = await fetch("http://localhost:5023/builds", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        PcAssetId: pc_id,
-        AssetIds: asset_ids,
-      }),
-    });
-
-    if (response.status == 200) {
-      props.onAssetCreation();
-      props.onClose();
+    try {
+      const build: BuildCreationDto = {pcAssetId: pc_id, assetIds: asset_ids}
+      await createBuild(build)
+      props.onAssetCreation()
+      props.onClose()
+    } catch (e) {
+      console.error(e)
     }
   }
 
@@ -109,7 +104,7 @@ export default function BuildCreationPopup(props: BuildCreationPopupProps) {
         <button
           onClick={() => {
             if (selectedPcId) {
-              createBuild(selectedPcId, selectedAssetIds);
+              handleBuildCreation(selectedPcId, selectedAssetIds);
             }
           }}
           className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer"

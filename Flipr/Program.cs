@@ -161,7 +161,7 @@ app.MapGet("/builds", (FliprDbContext db) =>
 
 app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
 {
-    // add a build
+    // create a build
     
     List<Asset> pcs = db.Assets.Where((x) => x.Type == AssetType.PC && x.Id == buildDto.PcAssetId).ToList();
 
@@ -213,10 +213,10 @@ app.MapPut("/builds/{id}", (int id, BuildUpdateDto build, FliprDbContext db) =>
 
     if (build.Notes != null && build.Notes.Length > 2000) return Results.BadRequest();
 
-    if (build.BuildStatus != null)
+    if (build.BuildStatusValue != null)
     {
         // update status if it exists
-        currentBuild.Status = Enum.Parse<BuildStatus>(build.BuildStatus.value);
+        currentBuild.Status = Enum.Parse<BuildStatus>(build.BuildStatusValue);
     }
     
     if (build.Notes != null)

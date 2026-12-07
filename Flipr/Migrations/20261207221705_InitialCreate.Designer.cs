@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Flipr.Migrations;
 
 [DbContext(typeof(FliprDbContext))]
-[Migration("20261129212002_InitialCreate")]
-partial class _20261129212002_InitialCreate
+[Migration("20261207221705_InitialCreate")]
+partial class _20261207221705_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -46,7 +46,7 @@ partial class _20261129212002_InitialCreate
                 b.Property<string>("Notes")
                     .HasColumnType("text");
 
-                b.Property<decimal>("PurchaseCost")
+                b.Property<decimal?>("PurchaseCost")
                     .HasColumnType("numeric");
 
                 b.Property<string>("PurchaseLink")

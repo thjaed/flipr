@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Flipr.Migrations;
 
 /// <inheritdoc />
-public partial class _20261129212002_InitialCreate : Migration
+public partial class _20261207221705_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -92,7 +92,7 @@ public partial class _20261129212002_InitialCreate : Migration
                     .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                 Name = table.Column<string>(type: "text", nullable: false),
                 Type = table.Column<int>(type: "integer", nullable: false),
-                PurchaseCost = table.Column<decimal>(type: "numeric", nullable: false),
+                PurchaseCost = table.Column<decimal>(type: "numeric", nullable: true),
                 PurchaseLink = table.Column<string>(type: "text", nullable: true),
                 BuildId = table.Column<int>(type: "integer", nullable: true),
                 PurchaseTransactionId = table.Column<int>(type: "integer", nullable: true),

@@ -6,3 +6,14 @@ export interface Build {
     buildStatus: EnumOption,
     notes: string
 }
+
+export interface BuildCreationDto {
+    pcAssetId: number,
+    assetIds: number[]
+}
+
+export interface BuildUpdateDto {
+    buildStatusValue: string,
+    notes?: string,
+    assetIds: number[]
+}

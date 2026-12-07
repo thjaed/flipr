@@ -43,7 +43,7 @@ public class BuildCreationDto
 
 public class BuildUpdateDto
 {
-    public EnumOption? BuildStatus { get; set; } = new EnumOption{};
+    public string BuildStatusValue { get; set; } = "";
     public string? Notes { get; set; }
     public List<int>? AssetIds { get; set; } = [];
 }
