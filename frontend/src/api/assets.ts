@@ -1,4 +1,4 @@
-import { type Asset } from "../models/Asset"
+import { type Asset, type AssetCreationDto } from "../models/Asset"
 import { type EnumOption } from "../models/EnumOption"
 
 export async function getAssets() {
@@ -12,13 +12,13 @@ export async function getAssets() {
     }
 }
 
-export async function createAsset(assetName: string, typeValue: string) {
+export async function createAsset(asset: AssetCreationDto) {
     const response = await fetch("http://localhost:5023/assets", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ "name": assetName, "assetTypeValue": typeValue }),
+        body: JSON.stringify(asset),
     })
 
     if (response.ok) {

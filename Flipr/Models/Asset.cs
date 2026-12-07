@@ -9,7 +9,7 @@ public class Asset
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public AssetType Type { get; set; }
-    public decimal PurchaseCost { get; set; }
+    public decimal? PurchaseCost { get; set; }
     public string? PurchaseLink { get; set; }
     public int? BuildId { get; set; }
     public Build? Build { get; set; }
@@ -38,18 +38,13 @@ public class Asset
     }
 }
 
-public class AssetIdListDto
-{
-    public List<int> asset_ids { get; set; } = [];
-}
-
 public class AssetDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public string AssetTypeLabel { get; set; } = "";
     public string AssetTypeValue { get; set; } = "";
-    public decimal PurchaseCost { get; set; }
+    public decimal? PurchaseCost { get; set; }
     public string? PurchaseLink { get; set; }
     public int? BuildId { get; set; }
     public int? PurchaseTransactionId { get; set; }
@@ -72,4 +67,13 @@ public class AssetDto
             Notes = Notes
         };
     }
+}
+
+public class AssetCreationDto
+{
+    public string Name { get; set; } = "";
+    public string AssetTypeValue { get; set; } = "";
+    public decimal? PurchaseCost { get; set; }
+    public string? PurchaseLink { get; set; }
+    public string? Notes { get; set; }
 }

@@ -10,3 +10,11 @@ export interface Asset {
     listingId: number,
     notes: string
 }
+
+export interface AssetCreationDto {
+    name: string,
+    assetTypeValue: string,
+    purchaseCost?: string,
+    purchaseLink?: string,
+    notes?: string
+}

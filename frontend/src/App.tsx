@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type Asset } from "./models/Asset.ts";
+import { type Asset, type AssetCreationDto } from "./models/Asset.ts";
 import { type Build } from "./models/Build.ts";
 import { getAssets, createAsset, deleteAsset } from "./api/assets.ts";
 import { deleteBuild, getBuilds } from "./api/builds.ts";
@@ -35,7 +35,8 @@ function App() {
 
   async function handleAssetCreation(assetName: string, typeValue: string) {
     try {
-      await createAsset(assetName, typeValue);
+      const asset: AssetCreationDto = {name: assetName, assetTypeValue: typeValue}
+      await createAsset(asset);
       await loadAssets();
     } catch (e) {
       console.error(e)

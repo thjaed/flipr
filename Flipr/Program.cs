@@ -48,10 +48,18 @@ app.MapGet("/assets", (FliprDbContext db) =>
     return asset_dtos;
 });
 
-app.MapPost("/assets", (AssetDto assetDto, FliprDbContext db) =>
+app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
 {
     // add an asset
-    db.Assets.Add(assetDto.ToAsset());
+    Asset asset = new Asset
+    {
+        Name = assetDto.Name,
+        Type = Enum.Parse<AssetType>(assetDto.AssetTypeValue),
+        PurchaseCost = assetDto.PurchaseCost,
+        PurchaseLink = assetDto.PurchaseLink,
+        Notes = assetDto.Notes
+    };
+    db.Assets.Add(asset);
     db.SaveChanges();
 
     return Results.Ok(assetDto);
@@ -281,14 +289,13 @@ app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
 });
 
 
-app.MapPost("/builds/{build_id}/assets", (int build_id, AssetIdListDto assets_dto, FliprDbContext db) =>
+app.MapPost("/builds/{build_id}/assets", (int build_id, List<int> asset_ids, FliprDbContext db) =>
 {
     // assign a list of assets to a build
 
-    List<int> ids = assets_dto.asset_ids;
 
     // find assets whos ID is in the list
-    List<Asset> assets = db.Assets.Where(x => ids.Contains(x.Id)).ToList();
+    List<Asset> assets = db.Assets.Where(x => asset_ids.Contains(x.Id)).ToList();
 
     foreach (Asset asset in assets) asset.BuildId = build_id;
     db.SaveChanges();
