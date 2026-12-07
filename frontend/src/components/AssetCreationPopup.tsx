@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Popup from "./Popup";
 import type { EnumOption } from "../models/EnumOption";
+import { getAssetTypes } from "../api/assets";
 
 interface AssetCreationPopupProps {
   onClose: () => void;
@@ -13,23 +14,24 @@ export default function AssetCreationPopup(props: AssetCreationPopupProps) {
   const [selectedAssetTypeValue, setSelectedAssetTypeValue] =
     useState<string>();
 
-  async function getAssetTypes() {
-    const response = await fetch("http://localhost:5023/asset-types");
-
-    if (response.status == 200) {
-      const types = (await response.json()) as EnumOption[];
-      setAssetTypes(types);
+  async function loadAssetTypes() {
+    try {
+      setAssetTypes(await getAssetTypes());
+    } catch (e) {
+      console.error(e);
     }
   }
+
   useEffect(() => {
-    getAssetTypes();
+    loadAssetTypes();
   }, []);
 
   useEffect(() => {
+    // set first type to be selected in the dropdown
     if (assetTypes.length > 0 && !selectedAssetTypeValue) {
-        setSelectedAssetTypeValue(assetTypes[0].value)
+      setSelectedAssetTypeValue(assetTypes[0].value);
     }
-  }, [assetTypes])
+  }, [assetTypes]);
 
   return (
     <>
@@ -47,14 +49,16 @@ export default function AssetCreationPopup(props: AssetCreationPopupProps) {
             onChange={(e) => setSelectedAssetTypeValue(e.target.value)}
           >
             {assetTypes.map((type: EnumOption) => (
-              <option key={type.value} value={type.value}>{type.label}</option>
+              <option key={type.value} value={type.value}>
+                {type.label}
+              </option>
             ))}
           </select>
           <button
             onClick={() => {
-                if (selectedAssetTypeValue && assetInput) {
-                    props.onAssetCreation(assetInput, selectedAssetTypeValue)
-                }
+              if (selectedAssetTypeValue && assetInput) {
+                props.onAssetCreation(assetInput, selectedAssetTypeValue);
+              }
             }}
             className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer"
           >

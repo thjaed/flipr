@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { type Asset } from "./models/Asset.ts";
 import { type Build } from "./models/Build.ts";
+import { getAssets, createAsset, deleteAsset } from "./api/assets.ts";
 import AssetCreationPopup from "./components/AssetCreationPopup.tsx";
 import BuildCreationPopup from "./components/BuildCreationPopup.tsx";
 import BuildEditPopup from "./components/BuildEditPopup.tsx";
@@ -11,17 +12,38 @@ function App() {
   const [isAssetPopupOpen, setIsAssetPopupOpen] = useState<boolean>(false);
   const [isBuildCreationPopupOpen, setIsBuildCreationPopupOpen] = useState<boolean>(false);
   const [isBuildEditPopupOpen, setIsBuildEditPopupOpen] = useState<boolean>(false);
+  const [editingBuild, setEditingBuild] = useState<Build>();
 
-  async function getAssets() {
-    const response = await fetch("http://localhost:5023/assets");
-
-    if (response.status == 200) {
-      const assets = await response.json() as Asset[];
-      setAssets(assets);
+  async function loadAssets() {
+    try {
+      setAssets(await getAssets())
+    } catch (e) {
+      console.error(e)
     }
   }
+
+  async function handleAssetDeletion(id: number) {
+    try {
+      await deleteAsset(id);
+      await loadAssets();
+      await getBuilds();
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  async function handleAssetCreation(assetName: string, typeValue: string) {
+    try {
+      await createAsset(assetName, typeValue);
+      await loadAssets();
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
   useEffect(() => {
-    getAssets()
+    loadAssets();
+    getBuilds();
   }, [])
 
   async function getBuilds() {
@@ -32,34 +54,6 @@ function App() {
       setBuilds(builds);
     }
   }
-  useEffect(() => {
-    getBuilds();
-  }, [])
-
-  async function createAsset(assetName: string, type: string) {
-    const response = await fetch("http://localhost:5023/assets", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ "name": assetName, "assetTypeValue": type }),
-    })
-
-    if (response.status == 200) {
-      getAssets()
-    }
-  }
-
-  async function deleteAsset(id: number) {
-    const response = await fetch(`http://localhost:5023/assets/${id}`, {
-      method: "DELETE",
-    })
-
-    if (response.status == 200) {
-      getAssets();
-      getBuilds();
-    }
-  }
 
   async function deleteBuild(id: number) {
     const response = await fetch(`http://localhost:5023/builds/${id}`, {
@@ -67,8 +61,8 @@ function App() {
     })
 
     if (response.status == 200) {
-      getAssets();
-      getBuilds();
+      await loadAssets();
+      await getBuilds();
     }
   }
 
@@ -80,7 +74,7 @@ function App() {
         {assets?.map((asset: Asset) => (
           <div key={asset.id} className="flex gap-2 p-2">
             <button
-              onClick={() => deleteAsset(asset.id)}
+              onClick={() => handleAssetDeletion(asset.id)}
               className="bg-gray-300 p-1 hover:cursor-pointer"
             >
               Delete
@@ -95,7 +89,7 @@ function App() {
           <AssetCreationPopup
             onClose={() => setIsAssetPopupOpen(false)}
             onAssetCreation={(assetName, type) => {
-              createAsset(assetName, type);
+              handleAssetCreation(assetName, type);
               setIsAssetPopupOpen(false);
             }}
           />
@@ -121,26 +115,28 @@ function App() {
               Delete
             </button>
             <button
-              onClick={() => setIsBuildEditPopupOpen(true)}
+              onClick={() => {
+                setEditingBuild(build)
+                setIsBuildEditPopupOpen(true)
+              }}
               className="bg-gray-300 p-1 hover:cursor-pointer"
             >
               Edit
             </button>
             <p className="text-lg font-bold">{`${build.pcName} - Build ID ${build.id} - Status: ${build.buildStatus.label}`}</p>
-
-            {isBuildEditPopupOpen && (
+          </div>
+        ))}
+        {isBuildEditPopupOpen && editingBuild && (
               <BuildEditPopup
                 onClose={() => setIsBuildEditPopupOpen(false)}
-                build={build}
+                build={editingBuild}
                 assets={assets}
                 onBuildModification={() => {
                   getBuilds();
-                  getAssets();
+                  loadAssets();
                 }}
               />
             )}
-          </div>
-        ))}
 
         <button
           onClick={() => setIsBuildCreationPopupOpen(true)}
@@ -155,7 +151,7 @@ function App() {
             onAssetCreation={() => {
               // fetches builds and assets to update UI
               getBuilds();
-              getAssets();
+              loadAssets();
             }}
             assets={assets}
           />
