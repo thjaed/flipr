@@ -3,6 +3,7 @@ import Popup from "./Popup";
 import type { Build } from "../models/Build";
 import type { Asset } from "../models/Asset";
 import type { EnumOption } from "../models/EnumOption";
+import { getBuildStatuses, updateBuild } from "../api/builds";
 
 interface BuildEditPopupProps {
   onClose: () => void;
@@ -20,39 +21,28 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
 
   const assets = props.assets.filter((x) => x.assetTypeValue !== "PC")
 
-  async function updateBuild(
-    notes: string,
-    buildStatusValue: string,
-    id: number,
-  ) {
-    const response = await fetch(`http://localhost:5023/builds/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        buildStatus: { Value: buildStatusValue },
-        Notes: notes,
-        assetIds: selectedAssetIds
-      }),
-    });
-
-    if (response.status == 200) {
-      props.onBuildModification();
-      props.onClose();
+  async function handleBuildUpdate() {
+    try {
+        if (selectedBuildStatusValue) {
+            await updateBuild(noteInput, selectedBuildStatusValue, selectedAssetIds, props.build.id)
+            props.onBuildModification()
+            props.onClose()
+        }
+    } catch (e) {
+        console.error(e)
     }
   }
-  async function getBuildStatuses() {
-    // get the possible statuses of a build
-    const response = await fetch("http://localhost:5023/build-statuses");
 
-    if (response.status == 200) {
-      const statuses = (await response.json()) as EnumOption[];
-      setBuildStatuses(statuses);
+  async function loadBuildStatuses() {
+    try {
+        setBuildStatuses(await getBuildStatuses())
+    } catch (e) {
+        console.error(e)
     }
   }
+  
   useEffect(() => {
-    getBuildStatuses();
+    loadBuildStatuses();
   }, []);
 
   useEffect(() => {
@@ -132,7 +122,7 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
           className="bg-gray-300 p-1 hover:cursor-pointer"
           onClick={() => {
             if (selectedBuildStatusValue) {
-              updateBuild(noteInput, selectedBuildStatusValue, props.build.id);
+              handleBuildUpdate();
             }
           }}
         >

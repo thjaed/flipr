@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type Asset } from "./models/Asset.ts";
 import { type Build } from "./models/Build.ts";
 import { getAssets, createAsset, deleteAsset } from "./api/assets.ts";
+import { deleteBuild, getBuilds } from "./api/builds.ts";
 import AssetCreationPopup from "./components/AssetCreationPopup.tsx";
 import BuildCreationPopup from "./components/BuildCreationPopup.tsx";
 import BuildEditPopup from "./components/BuildEditPopup.tsx";
@@ -26,7 +27,7 @@ function App() {
     try {
       await deleteAsset(id);
       await loadAssets();
-      await getBuilds();
+      await loadBuilds();
     } catch (e) {
       console.error(e)
     }
@@ -43,26 +44,24 @@ function App() {
 
   useEffect(() => {
     loadAssets();
-    getBuilds();
+    loadBuilds();
   }, [])
 
-  async function getBuilds() {
-    const response = await fetch("http://localhost:5023/builds");
-
-    if (response.status == 200) {
-      const builds = await response.json() as Build[];
-      setBuilds(builds);
+  async function loadBuilds() {
+    try {
+      setBuilds(await getBuilds())
+    } catch (e) {
+      console.error(e)
     }
   }
-
-  async function deleteBuild(id: number) {
-    const response = await fetch(`http://localhost:5023/builds/${id}`, {
-      method: "DELETE",
-    })
-
-    if (response.status == 200) {
-      await loadAssets();
-      await getBuilds();
+  
+  async function handleBuildDeletion(id: number) {
+    try {
+      await deleteBuild(id)
+      await loadAssets()
+      await loadBuilds()
+    } catch (e) {
+      console.error(e)
     }
   }
 
@@ -109,7 +108,7 @@ function App() {
         {builds?.map((build: Build) => (
           <div key={build.id} className="flex gap-2 p-2">
             <button
-              onClick={() => deleteBuild(build.id)}
+              onClick={() => handleBuildDeletion(build.id)}
               className="bg-gray-300 p-1 hover:cursor-pointer"
             >
               Delete
@@ -132,7 +131,7 @@ function App() {
                 build={editingBuild}
                 assets={assets}
                 onBuildModification={() => {
-                  getBuilds();
+                  loadBuilds();
                   loadAssets();
                 }}
               />
@@ -150,7 +149,7 @@ function App() {
             onClose={() => setIsBuildCreationPopupOpen(false)}
             onAssetCreation={() => {
               // fetches builds and assets to update UI
-              getBuilds();
+              loadBuilds();
               loadAssets();
             }}
             assets={assets}
