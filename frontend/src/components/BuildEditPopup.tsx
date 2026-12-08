@@ -21,7 +21,7 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
 
   const assets = props.assets.filter((x) => x.assetTypeValue !== "PC")
 
-  async function handleBuildUpdate() { // need to fix all build data being wiped
+  async function handleBuildUpdate() {
     try {
         if (selectedBuildStatusValue) {
             const build: BuildUpdateDto = {

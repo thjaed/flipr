@@ -229,7 +229,7 @@ app.MapPut("/builds/{id}", (int id, BuildUpdateDto build, FliprDbContext db) =>
     {
         // update asset list if it exists
         // disassociate current assets
-        List<Asset> currentAssets = db.Assets.Where((x) => currentBuild.Id == x.BuildId).ToList();
+        List<Asset> currentAssets = db.Assets.Where((x) => currentBuild.Id == x.BuildId && x.Type != AssetType.PC).ToList();
         foreach (Asset currentAsset in currentAssets) currentAsset.BuildId = null;
 
         List<Asset> assets = db.Assets.Where((x) => build.AssetIds.Contains(x.Id)).ToList();
