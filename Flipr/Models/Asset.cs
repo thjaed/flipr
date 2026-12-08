@@ -19,9 +19,20 @@ public class Asset
     public Listing? Listing { get; set; }
     public string? Notes { get; set; }
 
-    public AssetDto ToAssetDto()
+    public AssetDto ToAssetDto(string? pcName = null)
     {
         string typeLabel = Type.GetType().GetField(Type.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? "";
+        BuildSummaryDto? buildSummary = null;
+        
+        if (pcName != null && BuildId != null)
+        {
+            buildSummary = new BuildSummaryDto
+            {
+                BuildId = BuildId.Value, // .Value needed because of weird null type check
+                PcName = pcName
+            };
+        }
+
         return new AssetDto
         {
             Id = Id,
@@ -30,7 +41,7 @@ public class Asset
             AssetTypeValue = Type.ToString(),
             PurchaseCost = PurchaseCost,
             PurchaseLink = PurchaseLink,
-            BuildId = BuildId,
+            BuildSummary = buildSummary,
             PurchaseTransactionId = PurchaseTransactionId,
             ListingId = ListingId,
             Notes = Notes
@@ -46,7 +57,7 @@ public class AssetDto
     public string AssetTypeValue { get; set; } = "";
     public decimal? PurchaseCost { get; set; }
     public string? PurchaseLink { get; set; }
-    public int? BuildId { get; set; }
+    public BuildSummaryDto? BuildSummary { get; set; }
     public int? PurchaseTransactionId { get; set; }
     public int? ListingId { get; set; }
     public string? Notes { get; set; }
@@ -61,7 +72,7 @@ public class AssetDto
             Type = type,
             PurchaseCost = PurchaseCost,
             PurchaseLink = PurchaseLink,
-            BuildId = BuildId,
+            BuildId = BuildSummary != null ? BuildSummary.BuildId : null,
             PurchaseTransactionId = PurchaseTransactionId,
             ListingId = ListingId,
             Notes = Notes

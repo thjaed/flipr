@@ -43,7 +43,14 @@ app.MapGet("/assets", (FliprDbContext db) =>
     List<AssetDto> asset_dtos = [];
     foreach (Asset asset in assets)
     {
-        asset_dtos.Add(asset.ToAssetDto());
+        Asset? pc = db.Assets.SingleOrDefault((x) => x.BuildId == asset.BuildId && x.Type == AssetType.PC);
+        if (pc != null)
+        {
+            asset_dtos.Add(asset.ToAssetDto(pc.Name));
+        } else
+        {
+            asset_dtos.Add(asset.ToAssetDto());
+        }        
     }
     return asset_dtos;
 });

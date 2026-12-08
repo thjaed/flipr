@@ -35,6 +35,12 @@ public class BuildDto
     public string? Notes { get; set; }
 }
 
+public class BuildSummaryDto
+{
+    public int BuildId { get; set; }
+    public string PcName { get; set; } = "";
+}
+
 public class BuildCreationDto
 {
     public int PcAssetId { get; set; }

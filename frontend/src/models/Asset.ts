@@ -1,3 +1,5 @@
+import type { BuildSummaryDto } from "./Build"
+
 export interface Asset {
     id: number,
     name: string,
@@ -5,7 +7,8 @@ export interface Asset {
     assetTypeValue: string,
     purchaseCost: string,
     purchaseLink: string,
-    buildId: number,
+    buildSummary?: BuildSummaryDto,
+    buildLabel: string,
     purchaseTransactionId: number,
     listingId: number,
     notes: string

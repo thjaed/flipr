@@ -7,6 +7,11 @@ export interface Build {
     notes: string
 }
 
+export interface BuildSummaryDto {
+    buildId: number,
+    pcName: string
+}
+
 export interface BuildCreationDto {
     pcAssetId: number,
     assetIds: number[]

@@ -63,7 +63,7 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
         let assetIds = [];
 
         for (let asset of assets) {
-            if (asset.buildId == props.build.id) {
+            if (asset.buildSummary?.buildId == props.build.id) {
                 assetIds.push(asset.id)
             }
         }

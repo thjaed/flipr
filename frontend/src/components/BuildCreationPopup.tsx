@@ -16,12 +16,12 @@ export default function BuildCreationPopup(props: BuildCreationPopupProps) {
   
   // PCs to populate dropdown
   const pcs = props.assets.filter(
-    (x) => x.assetTypeValue === "PC" && x.buildId === null,
+    (x) => x.assetTypeValue === "PC" && x.buildSummary === null,
   );
 
   // Assets to populate checkboxes
   const assets = props.assets.filter(
-    (x) => x.assetTypeValue !== "PC" && x.buildId === null,
+    (x) => x.assetTypeValue !== "PC" && x.buildSummary === null,
   );
 
   async function handleBuildCreation(pc_id: number, asset_ids: number[]) {

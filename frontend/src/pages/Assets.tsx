@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type Asset, type AssetCreationDto } from "../models/Asset.ts";
 import { getAssets, createAsset, deleteAsset } from "../api/assets.ts";
 import AssetCreationPopup from "../components/AssetCreationPopup.tsx";
+import { Plus, Trash, PackageQuestionMark } from "lucide-react";
 
 export default function Assets() {
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -42,22 +43,62 @@ export default function Assets() {
   }, []);
   return (
     <>
-      <div className="mx-2">
-        <h1 className="text-2xl font-bold">Your Assets</h1>
+      <div>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold">Your Assets</h1>
+          <button
+            onClick={() => setIsAssetPopupOpen(true)}
+            className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
+          >
+            <span className="flex gap-1 px-1 items-center">
+              <Plus size={22} />
+              Add Asset
+            </span>
+          </button>
+        </div>
 
-        {assets?.map((asset: Asset) => (
-          <div key={asset.id} className="flex gap-2 p-2">
-            <button
-              onClick={() => handleAssetDeletion(asset.id)}
-              className="bg-gray-300 p-1 hover:cursor-pointer"
-            >
-              Delete
-            </button>
-            <p className="text-lg font-bold">
-              {`${asset.name} (${asset.assetTypeLabel})${asset.buildId ? ` assigned to ${asset.buildId}` : ""}`}
-            </p>
+        {assets.length > 0 ? (
+          <ul className="divide-y divide-neutral-600  border-neutral-600 bg-neutral-950 shadow-sm">
+            {assets?.map((asset: Asset) => (
+              <li
+                key={asset.id}
+                className="flex items-center gap-6 px-5 py-4 border border-neutral-800 justify-between"
+              >
+                <div className="flex flex-col">
+                  <span className="flex gap-2 text-xl">
+                    <p>{asset.name}</p>
+                    <p className="text-neutral-400">{asset.assetTypeLabel}</p>
+                  </span>
+                  {asset.buildSummary && asset.assetTypeValue !== "PC" ? (
+                    <span className="flex gap-1">
+                      <p className="text-neutral-400">Assigned to</p>
+                      <p>{asset.buildSummary.pcName}</p>
+                    </span>
+                  ) : asset.buildSummary ? (
+                    <p className="text-neutral-400">Assigned to a build</p>
+                  ) : (
+                    <p className="text-green-600/80">Unassigned</p>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => handleAssetDeletion(asset.id)}
+                  className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
+                >
+                  <Trash
+                    size={20}
+                    className="group-hover:text-red-600/80 transition-colors"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
+            <PackageQuestionMark size={64} />
+            <p className="text-lg">You don't have any assets. Add one above!</p>
           </div>
-        ))}
+        )}
 
         {isAssetPopupOpen && (
           <AssetCreationPopup
@@ -68,13 +109,6 @@ export default function Assets() {
             }}
           />
         )}
-
-        <button
-          onClick={() => setIsAssetPopupOpen(true)}
-          className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer"
-        >
-          Create Asset
-        </button>
       </div>
     </>
   );
