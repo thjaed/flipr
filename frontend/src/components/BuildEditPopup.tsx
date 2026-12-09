@@ -19,33 +19,33 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
   const [noteInput, setNoteInput] = useState<string>(props.build.notes ?? "");
   const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
 
-  const assets = props.assets.filter((x) => x.assetTypeValue !== "PC")
+  const assets = props.assets.filter((x) => x.assetTypeValue !== "PC");
 
   async function handleBuildUpdate() {
     try {
-        if (selectedBuildStatusValue) {
-            const build: BuildUpdateDto = {
-              buildStatusValue: selectedBuildStatusValue,
-              notes: noteInput,
-              assetIds: selectedAssetIds
-            }
-            await updateBuild(props.build.id, build)
-            props.onBuildModification()
-            props.onClose()
-        }
+      if (selectedBuildStatusValue) {
+        const build: BuildUpdateDto = {
+          buildStatusValue: selectedBuildStatusValue,
+          notes: noteInput,
+          assetIds: selectedAssetIds,
+        };
+        await updateBuild(props.build.id, build);
+        props.onBuildModification();
+        props.onClose();
+      }
     } catch (e) {
-        console.error(e)
+      console.error(e);
     }
   }
 
   async function loadBuildStatuses() {
     try {
-        setBuildStatuses(await getBuildStatuses())
+      setBuildStatuses(await getBuildStatuses());
     } catch (e) {
-        console.error(e)
+      console.error(e);
     }
   }
-  
+
   useEffect(() => {
     loadBuildStatuses();
   }, []);
@@ -59,26 +59,28 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
 
   useEffect(() => {
     if (assets.length > 0 && selectedAssetIds.length == 0) {
-        // mark assoicated assets checked
-        let assetIds = [];
+      // mark assoicated assets checked
+      let assetIds = [];
 
-        for (let asset of assets) {
-            if (asset.buildSummary?.buildId == props.build.id) {
-                assetIds.push(asset.id)
-            }
+      for (let asset of assets) {
+        if (asset.buildSummary?.buildId == props.build.id) {
+          assetIds.push(asset.id);
         }
-        setSelectedAssetIds(assetIds);
+      }
+      setSelectedAssetIds(assetIds);
     }
-  }, [])
+  }, []);
 
   return (
-    <Popup title={`Editing build ${props.build.pcName}`} onClose={props.onClose}>
+    <Popup
+      title={`Editing build: ${props.build.pcName}`}
+      onClose={props.onClose}
+    >
       <div className="flex flex-col w-80 gap-2">
-        <p className="text-lg font-bold">{``}</p>
-        <div className="flex gap-2">
-          <p>Status</p>
+        <span className="flex gap-2 items-baseline">
+          <label>Status</label>
           <select
-            className="border w-full"
+            className="flex-1 p-1 border border-neutral-600"
             value={selectedBuildStatusValue}
             onChange={(e) => setSelectedBuildStatusValue(e.target.value)}
           >
@@ -88,30 +90,41 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
               </option>
             ))}
           </select>
-        </div>
+        </span>
 
         <div className="flex flex-col gap-1">
-          <p>Assigned Assets</p>
-          {assets.map((asset: Asset) => (
-            <span key={asset.id} className="flex gap-2 p=2">
-              <input
-                type="checkbox"
-                checked={selectedAssetIds.includes(asset.id)}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    // creates a new list with this asset.id added
-                    setSelectedAssetIds([...selectedAssetIds, asset.id]);
-                  } else {
-                    // creates a new list with this asset.id filtered out to remove it
-                    setSelectedAssetIds(
-                      selectedAssetIds.filter((x) => x !== asset.id),
-                    );
-                  }
-                }}
-              ></input>
-              <p>{asset.name}</p>
-            </span>
-          ))}
+          {assets.length > 0 ? (
+            <>
+              <label>Assigned Assets</label>
+              {assets.map((asset: Asset) => (
+                <span key={asset.id} className="flex gap-2 p=2">
+                  <input
+                    type="checkbox"
+                    className="accent-green-700"
+                    checked={selectedAssetIds.includes(asset.id)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        // creates a new list with this asset.id added
+                        setSelectedAssetIds([...selectedAssetIds, asset.id]);
+                      } else {
+                        // creates a new list with this asset.id filtered out to remove it
+                        setSelectedAssetIds(
+                          selectedAssetIds.filter((x) => x !== asset.id),
+                        );
+                      }
+                    }}
+                  ></input>
+                  <p>{asset.name}</p>
+                </span>
+              ))}
+            </>
+          ) : (
+            <>
+              <p className="text-lg text-neutral-300">
+                There are no assets available to assign to this build.
+              </p>
+            </>
+          )}
         </div>
 
         <div className="flex flex-col gap-1">
@@ -119,7 +132,7 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
           <textarea
             value={noteInput}
             onChange={(e) => setNoteInput(e.target.value)}
-            className="border h-20"
+            className="border border-neutral-600 h-20"
           ></textarea>
         </div>
 
