@@ -5,71 +5,119 @@ import { getAssets } from "../api/assets.ts";
 import { deleteBuild, getBuilds } from "../api/builds.ts";
 import BuildCreationPopup from "../components/BuildCreationPopup.tsx";
 import BuildEditPopup from "../components/BuildEditPopup.tsx";
+import { Plus, Trash, SquarePen, PcCase, PackageQuestionMark } from "lucide-react";
+import clsx from "clsx";
 
 export default function Builds() {
-    const [assets, setAssets] = useState<Asset[]>([]);
-      const [builds, setBuilds] = useState<Build[]>([]);
-      
-      const [isBuildCreationPopupOpen, setIsBuildCreationPopupOpen] = useState<boolean>(false);
-      const [isBuildEditPopupOpen, setIsBuildEditPopupOpen] = useState<boolean>(false);
-      const [editingBuild, setEditingBuild] = useState<Build>();
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [builds, setBuilds] = useState<Build[]>([]);
 
-    async function loadAssets() {
+  const [isBuildCreationPopupOpen, setIsBuildCreationPopupOpen] =
+    useState<boolean>(false);
+  const [isBuildEditPopupOpen, setIsBuildEditPopupOpen] =
+    useState<boolean>(false);
+  const [editingBuild, setEditingBuild] = useState<Build>();
+
+  async function loadAssets() {
     try {
-      setAssets(await getAssets())
+      setAssets(await getAssets());
     } catch (e) {
-      console.error(e)
+      console.error(e);
     }
   }
 
   useEffect(() => {
     loadAssets();
     loadBuilds();
-  }, [])
+  }, []);
 
   async function loadBuilds() {
     try {
-      setBuilds(await getBuilds())
+      setBuilds(await getBuilds());
     } catch (e) {
-      console.error(e)
+      console.error(e);
     }
   }
-  
+
   async function handleBuildDeletion(id: number) {
     try {
-      await deleteBuild(id)
-      await loadAssets()
-      await loadBuilds()
+      await deleteBuild(id);
+      await loadAssets();
+      await loadBuilds();
     } catch (e) {
-      console.error(e)
+      console.error(e);
     }
   }
 
   return (
     <>
-      <div className="mx-2">
-        <h1 className="text-2xl font-bold">Your Builds</h1>
+      <div>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold">Your Builds</h1>
+          <button
+            onClick={() => setIsBuildCreationPopupOpen(true)}
+            className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
+          >
+            <span className="flex gap-1 px-1 items-center">
+              <Plus size={22} />
+              Create New Build
+            </span>
+          </button>
+        </div>
 
-        {builds?.map((build: Build) => (
-          <div key={build.id} className="flex gap-2 p-2">
-            <button
-              onClick={() => handleBuildDeletion(build.id)}
-              className="bg-gray-300 p-1 hover:cursor-pointer"
-            >
-              Delete
-            </button>
-            <button
-              onClick={() => {
-                setEditingBuild(build);
-                setIsBuildEditPopupOpen(true);
-              }}
-              className="bg-gray-300 p-1 hover:cursor-pointer"
-            >
-              Edit
-            </button>
-            <p className="text-lg font-bold">{`${build.pcName} - Build ID ${build.id} - Status: ${build.buildStatus.label}`}</p>
+        {builds && builds.length > 0 ? (
+          <ul className="divide-y divide-neutral-600 border-neutral-600 bg-neutral-950 shadow-sm">
+            {builds.map((build: Build) => (
+              <li
+                key={build.id}
+                className="flex items-center gap-6 px-5 py-4 border border-neutral-800 justify-between"
+              >
+                <div className="flex gap-2">
+                  <PcCase size={28} />
+                  <p className="text-xl">{build.pcName}</p>
+                  <p
+                    className={clsx(
+                      "text-xl",
+                      build.buildStatus.label === "Testing" &&
+                        "text-neutral-400",
+                      build.buildStatus.label === "Completed" &&
+                        "text-green-600/80",
+                    )}
+                  >
+                    {build.buildStatus.label}
+                  </p>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      setEditingBuild(build);
+                      setIsBuildEditPopupOpen(true);
+                    }}
+                    className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
+                  >
+                    <SquarePen size={20} />
+                  </button>
+
+                  <button
+                    onClick={() => handleBuildDeletion(build.id)}
+                    className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
+                  >
+                    <Trash
+                      size={20}
+                      className="group-hover:text-red-600/80 transition-colors"
+                    />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : builds ? (
+          <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
+            <PackageQuestionMark size={64} />
+            <p className="text-lg">You don't have any builds. Add one above!</p>
           </div>
-        ))}
+        ) : (<></>)}
         {isBuildEditPopupOpen && editingBuild && (
           <BuildEditPopup
             onClose={() => setIsBuildEditPopupOpen(false)}
@@ -81,13 +129,6 @@ export default function Builds() {
             }}
           />
         )}
-
-        <button
-          onClick={() => setIsBuildCreationPopupOpen(true)}
-          className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer"
-        >
-          Create New Build
-        </button>
 
         {isBuildCreationPopupOpen && (
           <BuildCreationPopup
