@@ -5,7 +5,7 @@ import AssetCreationPopup from "../components/AssetCreationPopup.tsx";
 import { Plus, Trash, PackageQuestionMark } from "lucide-react";
 
 export default function Assets() {
-  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assets, setAssets] = useState<Asset[] | null>(null);
   const [isAssetPopupOpen, setIsAssetPopupOpen] = useState<boolean>(false);
 
   async function loadAssets() {
@@ -57,8 +57,8 @@ export default function Assets() {
           </button>
         </div>
 
-        {assets.length > 0 ? (
-          <ul className="divide-y divide-neutral-600  border-neutral-600 bg-neutral-950 shadow-sm">
+        {assets && assets.length > 0 ? (
+          <ul className="divide-y divide-neutral-600 border-neutral-600 bg-neutral-950 shadow-sm">
             {assets?.map((asset: Asset) => (
               <li
                 key={asset.id}
@@ -93,12 +93,12 @@ export default function Assets() {
               </li>
             ))}
           </ul>
-        ) : (
+        ) : assets ? (
           <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
             <PackageQuestionMark size={64} />
             <p className="text-lg">You don't have any assets. Add one above!</p>
           </div>
-        )}
+        ) : <></>}
 
         {isAssetPopupOpen && (
           <AssetCreationPopup

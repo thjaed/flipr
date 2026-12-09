@@ -3,6 +3,7 @@ import Popup from "./Popup";
 import type { Asset } from "../models/Asset";
 import { createBuild } from "../api/builds";
 import type { BuildCreationDto } from "../models/Build";
+import { MonitorX } from "lucide-react";
 
 interface BuildCreationPopupProps {
   onClose: () => void;
@@ -13,7 +14,7 @@ interface BuildCreationPopupProps {
 export default function BuildCreationPopup(props: BuildCreationPopupProps) {
   const [selectedPcId, setSelectedPcId] = useState<number>();
   const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
-  
+
   // PCs to populate dropdown
   const pcs = props.assets.filter(
     (x) => x.assetTypeValue === "PC" && x.buildSummary === null,
@@ -27,12 +28,12 @@ export default function BuildCreationPopup(props: BuildCreationPopupProps) {
   async function handleBuildCreation(pc_id: number, asset_ids: number[]) {
     // creates a build with a PC and a list of asset IDs (can be empty)
     try {
-      const build: BuildCreationDto = {pcAssetId: pc_id, assetIds: asset_ids}
-      await createBuild(build)
-      props.onAssetCreation()
-      props.onClose()
+      const build: BuildCreationDto = { pcAssetId: pc_id, assetIds: asset_ids };
+      await createBuild(build);
+      props.onAssetCreation();
+      props.onClose();
     } catch (e) {
-      console.error(e)
+      console.error(e);
     }
   }
 
@@ -44,73 +45,81 @@ export default function BuildCreationPopup(props: BuildCreationPopupProps) {
   }, []);
 
   return (
-    <Popup onClose={props.onClose}>
+    <Popup title="Create a Build" onClose={props.onClose}>
       <div className="flex flex-col w-100">
-        <div className="flex flex-col my-2">
-        <p>Select a PC</p>
         {pcs.length > 0 ? (
           <>
-            <select
-              className="border"
-              value={selectedPcId}
-              onChange={(e) =>
-                setSelectedPcId(e.target.value as unknown as number)
-              }
+            <span className="flex items-center gap-2">
+              <p>Select a PC</p>
+
+              <select
+                className="flex-1 p-1 border border-neutral-600"
+                value={selectedPcId}
+                onChange={(e) =>
+                  setSelectedPcId(e.target.value as unknown as number)
+                }
+              >
+                {pcs.map((asset: Asset) => (
+                  <option key={asset.id} value={asset.id}>
+                    {asset.name}
+                  </option>
+                ))}
+              </select>
+            </span>
+
+            <div className="flex flex-col my-2">
+              {assets.length > 0 ? (
+                <>
+                  <p>Select Assets</p>
+                  {assets.map((asset: Asset) => (
+                    <div key={asset.id} className="flex gap-2 p-2">
+                      <input
+                        type="checkbox"
+                        checked={selectedAssetIds.includes(asset.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedAssetIds([
+                              ...selectedAssetIds,
+                              asset.id,
+                            ]);
+                          } else {
+                            setSelectedAssetIds(
+                              selectedAssetIds.filter((x) => x !== asset.id),
+                            );
+                          }
+                        }}
+                      />
+                      <p>{`${asset.name} (${asset.assetTypeLabel})`}</p>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <p className="mt-4">
+                    No assets are available to assign. You can still create this
+                    build without additional assets and assign later.
+                  </p>
+                </>
+              )}
+            </div>
+
+            <button
+              onClick={() => {
+                if (selectedPcId) {
+                  handleBuildCreation(selectedPcId, selectedAssetIds);
+                }
+              }}
+              className="bg-green-700/80 p-2 w-full hover:cursor-pointer border border-transparent hover:border-white"
             >
-              {pcs.map((asset: Asset) => (
-                <option key={asset.id} value={asset.id}>
-                  {asset.name}
-                </option>
-              ))}
-            </select>
+              Create
+            </button>
           </>
         ) : (
-          <>
-            <p className="text-red-600">No PCs are available to create this build</p>
-          </>
+          <div className="p-6 flex flex-col gap-8 justify-center items-center text-neutral-300">
+            <MonitorX size={64} />
+            <p>You need an unassigned PC to create a build.</p>
+          </div>
         )}
-        </div>
-
-        <div className="flex flex-col my-2">
-        <p>Select Assets</p>
-        {assets.length > 0 ? (
-          <>
-            {assets.map((asset: Asset) => (
-              <div key={asset.id} className="flex gap-2 p-2">
-                <input
-                  type="checkbox"
-                  checked={selectedAssetIds.includes(asset.id)}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setSelectedAssetIds([...selectedAssetIds, asset.id]);
-                    } else {
-                      setSelectedAssetIds(
-                        selectedAssetIds.filter((x) => x !== asset.id),
-                      );
-                    }
-                  }}
-                />
-                <p>{`${asset.name} (${asset.assetTypeLabel})`}</p>
-              </div>
-            ))}
-          </>
-        ) : (
-          <>
-            <p>No assets are available to assign to this build</p>
-          </>
-        )}
-        </div>
-
-        <button
-          onClick={() => {
-            if (selectedPcId) {
-              handleBuildCreation(selectedPcId, selectedAssetIds);
-            }
-          }}
-          className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer"
-        >
-          Create
-        </button>
       </div>
     </Popup>
   );

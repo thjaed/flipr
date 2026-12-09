@@ -43,14 +43,14 @@ app.MapGet("/assets", (FliprDbContext db) =>
     List<AssetDto> asset_dtos = [];
     foreach (Asset asset in assets)
     {
-        Asset? pc = db.Assets.SingleOrDefault((x) => x.BuildId == asset.BuildId && x.Type == AssetType.PC);
+        Asset? pc = db.Assets.SingleOrDefault((x) => x.BuildId != null && x.BuildId == asset.BuildId && x.Type == AssetType.PC);
         if (pc != null)
         {
             asset_dtos.Add(asset.ToAssetDto(pc.Name));
         } else
         {
             asset_dtos.Add(asset.ToAssetDto());
-        }        
+        }
     }
     return asset_dtos;
 });
@@ -102,7 +102,7 @@ app.MapDelete("/assets/{id}", (int id, FliprDbContext db) =>
     if (asset.Type == AssetType.PC && build != null)
     {
         // disassociate other assets from the build
-        List<Asset> assets = db.Assets.Where((x) => x.BuildId == build.Id).ToList();
+        List<Asset> assets = db.Assets.Where((x) => x.BuildId != null && x.BuildId == build.Id).ToList();
         foreach (Asset a in assets) a.BuildId = null;
         
         db.Builds.Remove(build);
@@ -158,7 +158,7 @@ app.MapGet("/builds", (FliprDbContext db) =>
     foreach (Build build in builds)
     {
         // get name of PC associated with the build
-        List<Asset> pcNames = db.Assets.Where((x) => x.BuildId == build.Id && x.Type == AssetType.PC).ToList();
+        List<Asset> pcNames = db.Assets.Where((x) => x.BuildId != null && x.BuildId == build.Id && x.Type == AssetType.PC).ToList();
 
         response.Add(build.ToBuildDto());
     }
@@ -236,7 +236,7 @@ app.MapPut("/builds/{id}", (int id, BuildUpdateDto build, FliprDbContext db) =>
     {
         // update asset list if it exists
         // disassociate current assets
-        List<Asset> currentAssets = db.Assets.Where((x) => currentBuild.Id == x.BuildId && x.Type != AssetType.PC).ToList();
+        List<Asset> currentAssets = db.Assets.Where((x) => x.BuildId != null && currentBuild.Id == x.BuildId && x.Type != AssetType.PC).ToList();
         foreach (Asset currentAsset in currentAssets) currentAsset.BuildId = null;
 
         List<Asset> assets = db.Assets.Where((x) => build.AssetIds.Contains(x.Id)).ToList();
@@ -256,7 +256,7 @@ app.MapDelete("/builds/{id}", (int id, FliprDbContext db) =>
     if (build == null) return Results.NotFound();
 
     // assets assigned to this build
-    List<Asset> assets = db.Assets.Where((x) => x.BuildId == id).ToList();
+    List<Asset> assets = db.Assets.Where((x) => x.BuildId != null && x.BuildId == id).ToList();
 
     foreach (Asset asset in assets)
     {
@@ -276,7 +276,7 @@ app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
     if (build == null) return Results.NotFound();
 
     var assets = db.Assets
-                    .Where(x => x.BuildId == build_id)
+                    .Where(x => x.BuildId != null && x.BuildId == build_id)
                     .Select(x => new
                     {
                         x.Id,

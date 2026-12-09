@@ -72,9 +72,9 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
   }, [])
 
   return (
-    <Popup onClose={props.onClose}>
+    <Popup title={`Editing build ${props.build.pcName}`} onClose={props.onClose}>
       <div className="flex flex-col w-80 gap-2">
-        <p className="text-lg font-bold">{`${props.build.pcName} - Build ID ${props.build.id}`}</p>
+        <p className="text-lg font-bold">{``}</p>
         <div className="flex gap-2">
           <p>Status</p>
           <select
@@ -124,7 +124,7 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
         </div>
 
         <button
-          className="bg-gray-300 p-1 hover:cursor-pointer"
+          className="bg-green-700/80 p-2 w-full hover:cursor-pointer border border-transparent hover:border-white"
           onClick={() => {
             if (selectedBuildStatusValue) {
               handleBuildUpdate();

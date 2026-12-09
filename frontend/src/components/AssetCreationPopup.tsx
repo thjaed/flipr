@@ -35,32 +35,40 @@ export default function AssetCreationPopup(props: AssetCreationPopupProps) {
 
   return (
     <>
-      <Popup onClose={props.onClose}>
-        <div className="flex flex-col gap-4 w-80">
-          <input
-            onChange={(e) => setAssetInput(e.target.value)}
-            value={assetInput}
-            placeholder="Asset name"
-            className="border"
-          ></input>
-          <select
-            className="border"
-            value={selectedAssetTypeValue}
-            onChange={(e) => setSelectedAssetTypeValue(e.target.value)}
-          >
-            {assetTypes.map((type: EnumOption) => (
-              <option key={type.value} value={type.value}>
-                {type.label}
-              </option>
-            ))}
-          </select>
+      <Popup title="Create an Asset" onClose={props.onClose}>
+        <div className="flex flex-col gap-4 w-80 mb-8">
+          <span className="flex gap-3 items-center">
+            <label>Name</label>
+            <input
+              onChange={(e) => setAssetInput(e.target.value)}
+              value={assetInput}
+              placeholder="Dell Optiplex 3050"
+              className="flex-1 p-1 border border-neutral-600"
+            ></input>
+          </span>
+          <span className="flex gap-3 items-center">
+            <label>Type</label>
+            <select
+              className="flex-1 p-1 border border-neutral-600"
+              value={selectedAssetTypeValue}
+              onChange={(e) => setSelectedAssetTypeValue(e.target.value)}
+            >
+              {assetTypes.map((type: EnumOption) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </span>
+        </div>
+        <div className="flex">
           <button
             onClick={() => {
               if (selectedAssetTypeValue && assetInput) {
                 props.onAssetCreation(assetInput, selectedAssetTypeValue);
               }
             }}
-            className="bg-gray-200 border-gray-400 p-1 hover:cursor-pointer"
+            className="bg-green-700/80 p-2 w-full hover:cursor-pointer border border-transparent hover:border-white"
           >
             Create
           </button>
