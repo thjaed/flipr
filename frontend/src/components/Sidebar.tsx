@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import type { ReactNode } from "react";
 import type { To } from "react-router-dom";
 import clsx from "clsx";
+import { House , Package, PcCase } from "lucide-react";
 
 interface SidebarLinkProps {
   to: To;
@@ -16,7 +17,9 @@ function SidebarLink({ to, children }: SidebarLinkProps) {
         clsx("p-3 pl-4 hover:bg-neutral-900 text-neutral-300", isActive && "bg-neutral-900 border-r-4 border-green-700")
       }
     >
-      {children}
+      <span className="flex gap-3 items-center">
+        {children}
+      </span>
     </NavLink>
   );
 }
@@ -25,9 +28,10 @@ export default function Sidebar() {
     <>
       <div className="w-60 min-h-screen border-r border-neutral-900 bg-neutral-950 flex flex-col">
         <h1 className="text-2xl font-bold p-5 pr-6">Flipr</h1>
-        <SidebarLink to="/">Home</SidebarLink>
-        <SidebarLink to="/assets">Assets</SidebarLink>
-        <SidebarLink to="/builds">Builds</SidebarLink>
+          
+        <SidebarLink to="/"><House size={18} />Home</SidebarLink>
+        <SidebarLink to="/assets"><Package size={18} />Assets</SidebarLink>
+        <SidebarLink to="/builds"><PcCase size={18} />Builds</SidebarLink>
       </div>
     </>
   );

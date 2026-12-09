@@ -3,6 +3,7 @@ import { type Asset, type AssetCreationDto } from "../models/Asset.ts";
 import { getAssets, createAsset, deleteAsset } from "../api/assets.ts";
 import AssetCreationPopup from "../components/AssetCreationPopup.tsx";
 import { Plus, Trash, PackageQuestionMark } from "lucide-react";
+import { getAssetIcon } from "../helpers/assetIcons.ts";
 
 export default function Assets() {
   const [assets, setAssets] = useState<Asset[] | null>(null);
@@ -59,11 +60,16 @@ export default function Assets() {
 
         {assets && assets.length > 0 ? (
           <ul className="divide-y divide-neutral-600 border-neutral-600 bg-neutral-950 shadow-sm">
-            {assets?.map((asset: Asset) => (
+            {assets?.map((asset: Asset) => {
+              const Icon = getAssetIcon(asset.assetTypeValue)
+
+              return (
               <li
                 key={asset.id}
                 className="flex items-center gap-6 px-5 py-4 border border-neutral-800 justify-between"
               >
+                <div className="flex gap-4 items-center">
+                  <Icon size={28} className="text-neutral-300" />
                 <div className="flex flex-col">
                   <span className="flex gap-2 text-xl">
                     <p>{asset.name}</p>
@@ -80,6 +86,8 @@ export default function Assets() {
                     <p className="text-green-600/80">Unassigned</p>
                   )}
                 </div>
+                </div>
+                
 
                 <button
                   onClick={() => handleAssetDeletion(asset.id)}
@@ -91,7 +99,7 @@ export default function Assets() {
                   />
                 </button>
               </li>
-            ))}
+          )})}
           </ul>
         ) : assets ? (
           <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
