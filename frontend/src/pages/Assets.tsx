@@ -4,10 +4,12 @@ import { getAssets, createAsset, deleteAsset } from "../api/assets.ts";
 import AssetCreationPopup from "../components/AssetCreationPopup.tsx";
 import { Plus, Trash, PackageQuestionMark } from "lucide-react";
 import { getAssetIcon } from "../helpers/assetIcons.ts";
+import Flyout from "../components/Flyout.tsx";
 
 export default function Assets() {
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [isAssetPopupOpen, setIsAssetPopupOpen] = useState<boolean>(false);
+  const [isFlyoutOpen, setIsFlyoutOpen] = useState<boolean>(false);
 
   async function loadAssets() {
     try {
@@ -44,79 +46,105 @@ export default function Assets() {
   }, []);
   return (
     <>
-      <div>
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold">Your Assets</h1>
-          <button
-            onClick={() => setIsAssetPopupOpen(true)}
-            className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
-          >
-            <span className="flex gap-1 px-1 items-center">
-              <Plus size={22} />
-              Add Asset
-            </span>
-          </button>
-        </div>
-
-        {assets && assets.length > 0 ? (
-          <ul className="divide-y divide-neutral-600 border-neutral-600 bg-neutral-950 shadow-sm">
-            {assets?.map((asset: Asset) => {
-              const Icon = getAssetIcon(asset.assetTypeValue)
-
-              return (
-              <li
-                key={asset.id}
-                className="flex items-center gap-6 px-5 py-4 border border-neutral-800 justify-between"
-              >
-                <div className="flex gap-4 items-center">
-                  <Icon size={28} className="text-neutral-300" />
-                <div className="flex flex-col">
-                  <span className="flex gap-2 text-xl">
-                    <p>{asset.name}</p>
-                    <p className="text-neutral-400">{asset.assetTypeLabel}</p>
-                  </span>
-                  {asset.buildSummary && asset.assetTypeValue !== "PC" ? (
-                    <span className="flex gap-1">
-                      <p className="text-neutral-400">Assigned to</p>
-                      <p>{asset.buildSummary.pcName}</p>
-                    </span>
-                  ) : asset.buildSummary ? (
-                    <p className="text-neutral-400">Assigned to a build</p>
-                  ) : (
-                    <p className="text-green-600/80">Unassigned</p>
-                  )}
-                </div>
-                </div>
-                
-
-                <button
-                  onClick={() => handleAssetDeletion(asset.id)}
-                  className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
-                >
-                  <Trash
-                    size={20}
-                    className="group-hover:text-red-600/80 transition-colors"
-                  />
-                </button>
-              </li>
-          )})}
-          </ul>
-        ) : assets ? (
-          <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
-            <PackageQuestionMark size={64} />
-            <p className="text-lg">You don't have any assets. Add one above!</p>
+      <div className="flex w-full">
+        <main className="flex-1 mx-auto px-10 mt-10 max-w-5xl">
+          <div className="flex justify-between items-center mb-6">
+            <h1 className="text-3xl font-bold">Your Assets</h1>
+            <button
+              onClick={() => setIsAssetPopupOpen(true)}
+              className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
+            >
+              <span className="flex gap-1 px-1 items-center">
+                <Plus size={22} />
+                Add Asset
+              </span>
+            </button>
           </div>
-        ) : <></>}
 
-        {isAssetPopupOpen && (
-          <AssetCreationPopup
-            onClose={() => setIsAssetPopupOpen(false)}
-            onAssetCreation={(assetName, type) => {
-              handleAssetCreation(assetName, type);
-              setIsAssetPopupOpen(false);
-            }}
-          />
-        )}
+          {assets && assets.length > 0 ? (
+            <>
+              <ul className="divide-y divide-neutral-600 border-neutral-600 bg-neutral-950 shadow-sm">
+                {assets?.map((asset: Asset) => {
+                  const Icon = getAssetIcon(asset.assetTypeValue);
+
+                  return (
+                    <li
+                      key={asset.id}
+                      className="flex items-center gap-6 px-5 py-4 border border-neutral-800 justify-between"
+                    >
+                      <div className="flex gap-4 items-center">
+                        <Icon size={28} className="text-neutral-300" />
+                        <div className="flex flex-col">
+                          <span className="flex gap-2 text-xl">
+                            <p>{asset.name}</p>
+                            <p className="text-neutral-400">
+                              {asset.assetTypeLabel}
+                            </p>
+                          </span>
+                          {asset.buildSummary &&
+                          asset.assetTypeValue !== "PC" ? (
+                            <span className="flex gap-1">
+                              <p className="text-neutral-400">Assigned to</p>
+                              <p>{asset.buildSummary.pcName}</p>
+                            </span>
+                          ) : asset.buildSummary ? (
+                            <p className="text-neutral-400">
+                              Assigned to a build
+                            </p>
+                          ) : (
+                            <p className="text-green-600/80">Unassigned</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => handleAssetDeletion(asset.id)}
+                        className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
+                      >
+                        <Trash
+                          size={20}
+                          className="group-hover:text-red-600/80 transition-colors"
+                        />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <button onClick={() => setIsFlyoutOpen(!isFlyoutOpen)}>
+                toggle flyout
+              </button>
+            </>
+          ) : assets ? (
+            <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
+              <PackageQuestionMark size={64} />
+              <p className="text-lg">
+                You don't have any assets. Add one above!
+              </p>
+            </div>
+          ) : (
+            <></>
+          )}
+
+          {isAssetPopupOpen && (
+            <AssetCreationPopup
+              onClose={() => setIsAssetPopupOpen(false)}
+              onAssetCreation={(assetName, type) => {
+                handleAssetCreation(assetName, type);
+                setIsAssetPopupOpen(false);
+              }}
+            />
+          )}
+        </main>
+        <aside>
+          <Flyout
+            title="Add an Asset"
+            onClose={() => setIsFlyoutOpen(false)}
+            open={isFlyoutOpen}
+          >
+            <p>hello world</p>
+          </Flyout>
+        </aside>
       </div>
     </>
   );
