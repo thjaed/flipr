@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 import { type Asset, type AssetCreationDto } from "../models/Asset.ts";
 import { getAssets, createAsset, deleteAsset } from "../api/assets.ts";
-import AssetCreationPopup from "../components/AssetCreationPopup.tsx";
 import { Plus, Trash, PackageQuestionMark } from "lucide-react";
 import { getAssetIcon } from "../helpers/assetIcons.ts";
-import Flyout from "../components/Flyout.tsx";
+import AssetCreationFlyout from "../components/AssetCreationFlyout.tsx";
 
 export default function Assets() {
   const [assets, setAssets] = useState<Asset[] | null>(null);
-  const [isAssetPopupOpen, setIsAssetPopupOpen] = useState<boolean>(false);
-  const [isFlyoutOpen, setIsFlyoutOpen] = useState<boolean>(false);
+  const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] = useState<boolean>(false);
 
   async function loadAssets() {
     try {
@@ -51,7 +49,7 @@ export default function Assets() {
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold">Your Assets</h1>
             <button
-              onClick={() => setIsAssetPopupOpen(true)}
+              onClick={() => setIsCreationFlyoutOpen(true)}
               className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
             >
               <span className="flex gap-1 px-1 items-center">
@@ -110,10 +108,6 @@ export default function Assets() {
                   );
                 })}
               </ul>
-
-              <button onClick={() => setIsFlyoutOpen(!isFlyoutOpen)}>
-                toggle flyout
-              </button>
             </>
           ) : assets ? (
             <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
@@ -126,24 +120,16 @@ export default function Assets() {
             <></>
           )}
 
-          {isAssetPopupOpen && (
-            <AssetCreationPopup
-              onClose={() => setIsAssetPopupOpen(false)}
-              onAssetCreation={(assetName, type) => {
-                handleAssetCreation(assetName, type);
-                setIsAssetPopupOpen(false);
-              }}
-            />
-          )}
         </main>
         <aside>
-          <Flyout
-            title="Add an Asset"
-            onClose={() => setIsFlyoutOpen(false)}
-            open={isFlyoutOpen}
-          >
-            <p>hello world</p>
-          </Flyout>
+          <AssetCreationFlyout
+            onClose={() => setIsCreationFlyoutOpen(false)}
+            open={isCreationFlyoutOpen}
+            onAssetCreation={(assetName, type) => {
+                handleAssetCreation(assetName, type);
+                setIsCreationFlyoutOpen(false);
+              }}
+          />
         </aside>
       </div>
     </>
