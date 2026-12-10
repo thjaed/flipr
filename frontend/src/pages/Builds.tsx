@@ -3,7 +3,7 @@ import { type Asset } from "../models/Asset.ts";
 import { type Build } from "../models/Build.ts";
 import { getAssets } from "../api/assets.ts";
 import { deleteBuild, getBuilds } from "../api/builds.ts";
-import BuildCreationPopup from "../components/BuildCreationPopup.tsx";
+import BuildCreationFlyout from "../components/BuildCreationFlyout.tsx";
 import BuildEditPopup from "../components/BuildEditPopup.tsx";
 import {
   Plus,
@@ -18,7 +18,7 @@ export default function Builds() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [builds, setBuilds] = useState<Build[] | null>(null);
 
-  const [isBuildCreationPopupOpen, setIsBuildCreationPopupOpen] =
+  const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] =
     useState<boolean>(false);
   const [isBuildEditPopupOpen, setIsBuildEditPopupOpen] =
     useState<boolean>(false);
@@ -62,7 +62,7 @@ export default function Builds() {
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold">Your Builds</h1>
             <button
-              onClick={() => setIsBuildCreationPopupOpen(true)}
+              onClick={() => setIsCreationFlyoutOpen(true)}
               className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
             >
               <span className="flex gap-1 px-1 items-center">
@@ -141,18 +141,19 @@ export default function Builds() {
             />
           )}
 
-          {isBuildCreationPopupOpen && (
-            <BuildCreationPopup
-              onClose={() => setIsBuildCreationPopupOpen(false)}
-              onAssetCreation={() => {
+        </main>
+        <aside>
+          <BuildCreationFlyout
+              open={isCreationFlyoutOpen}
+              onClose={() => setIsCreationFlyoutOpen(false)}
+              onBuildCreation={() => {
                 // fetches builds and assets to update UI
                 loadBuilds();
                 loadAssets();
               }}
               assets={assets}
             />
-          )}
-        </main>
+        </aside>
       </div>
     </>
   );
