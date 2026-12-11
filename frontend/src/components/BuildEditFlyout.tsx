@@ -1,29 +1,30 @@
 import { useEffect, useState } from "react";
-import Popup from "./Popup";
+import Flyout from "./Flyout";
 import type { Build, BuildUpdateDto } from "../models/Build";
 import type { Asset } from "../models/Asset";
 import type { EnumOption } from "../models/EnumOption";
 import { getBuildStatuses, updateBuild } from "../api/builds";
 
-interface BuildEditPopupProps {
+interface BuildEditFlyoutProps {
+  open: boolean,
   onClose: () => void;
-  build: Build;
+  build?: Build;
   assets: Asset[];
   onBuildModification: () => void;
 }
 
-export default function BuildEditPopup(props: BuildEditPopupProps) {
+export default function BuildEditFlyout(props: BuildEditFlyoutProps) {
   const [buildStatuses, setBuildStatuses] = useState<EnumOption[]>([]);
   const [selectedBuildStatusValue, setSelectedBuildStatusValue] =
     useState<string>();
-  const [noteInput, setNoteInput] = useState<string>(props.build.notes ?? "");
+  const [noteInput, setNoteInput] = useState<string>("");
   const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
 
   const assets = props.assets.filter((x) => x.assetTypeValue !== "PC");
 
   async function handleBuildUpdate() {
     try {
-      if (selectedBuildStatusValue) {
+      if (selectedBuildStatusValue && props.build) {
         const build: BuildUpdateDto = {
           buildStatusValue: selectedBuildStatusValue,
           notes: noteInput,
@@ -51,14 +52,15 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
   }, []);
 
   useEffect(() => {
-    if (buildStatuses.length > 0 && !selectedBuildStatusValue) {
+    if (props.build && buildStatuses.length > 0 && !selectedBuildStatusValue) {
       // set the selected build status
       setSelectedBuildStatusValue(props.build.buildStatus.value);
     }
-  }, [buildStatuses]);
+  }, [buildStatuses, props.build]);
+
 
   useEffect(() => {
-    if (assets.length > 0 && selectedAssetIds.length == 0) {
+    if (props.build && assets.length > 0 && selectedAssetIds.length == 0) {
       // mark assoicated assets checked
       let assetIds = [];
 
@@ -69,15 +71,17 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
       }
       setSelectedAssetIds(assetIds);
     }
-  }, []);
+  }, [props.build]);
 
   return (
-    <Popup
-      title={`Editing build: ${props.build.pcName}`}
+    <Flyout
+      open={props.open}
+      title="Edit Build"
       onClose={props.onClose}
     >
-      <div className="flex flex-col w-80 gap-2">
-        <span className="flex gap-2 items-baseline">
+      <div className="flex flex-col h-full justify-between">
+        <div className="flex flex-col gap-4 mb-8">
+          <span className="flex gap-2 items-baseline">
           <label>Status</label>
           <select
             className="flex-1 p-1 border border-neutral-600"
@@ -135,8 +139,9 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
             className="border border-neutral-600 h-20"
           ></textarea>
         </div>
-
-        <button
+        </div>
+        <div className="mt-auto flex justify-end">
+          <button
           className="bg-green-700/80 p-2 w-full hover:cursor-pointer border border-transparent hover:border-white"
           onClick={() => {
             if (selectedBuildStatusValue) {
@@ -146,7 +151,8 @@ export default function BuildEditPopup(props: BuildEditPopupProps) {
         >
           Update
         </button>
+        </div>
       </div>
-    </Popup>
+    </Flyout>
   );
 }

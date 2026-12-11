@@ -4,7 +4,7 @@ import { type Build } from "../models/Build.ts";
 import { getAssets } from "../api/assets.ts";
 import { deleteBuild, getBuilds } from "../api/builds.ts";
 import BuildCreationFlyout from "../components/BuildCreationFlyout.tsx";
-import BuildEditPopup from "../components/BuildEditPopup.tsx";
+import BuildEditFlyout from "../components/BuildEditFlyout.tsx";
 import {
   Plus,
   Trash,
@@ -20,7 +20,7 @@ export default function Builds() {
 
   const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] =
     useState<boolean>(false);
-  const [isBuildEditPopupOpen, setIsBuildEditPopupOpen] =
+  const [isEditFlyoutOpen, setIsEditFlyoutOpen] =
     useState<boolean>(false);
   const [editingBuild, setEditingBuild] = useState<Build>();
 
@@ -86,9 +86,9 @@ export default function Builds() {
                       className={clsx(
                         "text-xl",
                         build.buildStatus.label === "Testing" &&
-                          "text-neutral-400",
+                        "text-neutral-400",
                         build.buildStatus.label === "Completed" &&
-                          "text-green-600/80",
+                        "text-green-600/80",
                       )}
                     >
                       {build.buildStatus.label}
@@ -99,7 +99,7 @@ export default function Builds() {
                     <button
                       onClick={() => {
                         setEditingBuild(build);
-                        setIsBuildEditPopupOpen(true);
+                        setIsEditFlyoutOpen(true);
                       }}
                       className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
                     >
@@ -129,30 +129,25 @@ export default function Builds() {
           ) : (
             <></>
           )}
-          {isBuildEditPopupOpen && editingBuild && (
-            <BuildEditPopup
-              onClose={() => setIsBuildEditPopupOpen(false)}
-              build={editingBuild}
-              assets={assets}
-              onBuildModification={() => {
-                loadBuilds();
-                loadAssets();
-              }}
-            />
-          )}
 
         </main>
         <aside>
           <BuildCreationFlyout
-              open={isCreationFlyoutOpen}
-              onClose={() => setIsCreationFlyoutOpen(false)}
-              onBuildCreation={() => {
-                // fetches builds and assets to update UI
-                loadBuilds();
-                loadAssets();
-              }}
-              assets={assets}
-            />
+            open={isCreationFlyoutOpen}
+            onClose={() => setIsCreationFlyoutOpen(false)}
+            onBuildCreation={() => {
+              // fetches builds and assets to update UI
+              loadBuilds();
+              loadAssets();
+            }}
+            assets={assets}
+          />
+          
+          <BuildEditFlyout open={isEditFlyoutOpen} build={editingBuild} assets={assets} onBuildModification={() => {
+            loadAssets();
+            loadBuilds();
+          }}
+            onClose={() => setIsEditFlyoutOpen(false)} />
         </aside>
       </div>
     </>

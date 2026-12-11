@@ -13,9 +13,9 @@ export default function Flyout(props: FlyoutProps) {
     <>
       <div
         className={clsx(
-          "w-0 overflow-hidden transition-[width] h-screen border-l border-neutral-900 bg-neutral-950 flex flex-col",
-          props.open && "w-120",
-          !props.open && "border-none",
+          "w-0 overflow-hidden transition-[width] border-l border-neutral-900 bg-neutral-950 flex flex-col",
+          props.open && "w-120 h-screen",
+          !props.open && "border-none h-0",
         )}
       >
         <div className="w-120 p-4 flex h-full flex-col gap-4">
