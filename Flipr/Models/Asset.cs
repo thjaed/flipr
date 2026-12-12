@@ -9,7 +9,6 @@ public class Asset
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public AssetType Type { get; set; }
-    public decimal? PurchaseCost { get; set; }
     public string? PurchaseLink { get; set; }
     public int? BuildId { get; set; }
     public Build? Build { get; set; }
@@ -39,7 +38,6 @@ public class Asset
             Name = Name,
             AssetTypeLabel = typeLabel,
             AssetTypeValue = Type.ToString(),
-            PurchaseCost = PurchaseCost,
             PurchaseLink = PurchaseLink,
             BuildSummary = buildSummary,
             PurchaseTransactionId = PurchaseTransactionId,
@@ -70,7 +68,6 @@ public class AssetDto
             Id = Id,
             Name = Name,
             Type = type,
-            PurchaseCost = PurchaseCost,
             PurchaseLink = PurchaseLink,
             BuildId = BuildSummary != null ? BuildSummary.BuildId : null,
             PurchaseTransactionId = PurchaseTransactionId,
@@ -84,7 +81,17 @@ public class AssetCreationDto
 {
     public string Name { get; set; } = "";
     public string AssetTypeValue { get; set; } = "";
-    public decimal? PurchaseCost { get; set; }
     public string? PurchaseLink { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class AssetUpdateDto
+{
+    public string? Name { get; set; }
+    public string? AssetTypeValue { get; set; }
+    public string? PurchaseLink { get; set; }
+    public int? BuildId { get; set; }
+    public int? PurchaseTransactionId { get; set; }
+    public int? ListingId { get; set; }
     public string? Notes { get; set; }
 }

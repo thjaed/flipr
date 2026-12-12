@@ -47,7 +47,8 @@ app.MapGet("/assets", (FliprDbContext db) =>
         if (pc != null)
         {
             asset_dtos.Add(asset.ToAssetDto(pc.Name));
-        } else
+        }
+        else
         {
             asset_dtos.Add(asset.ToAssetDto());
         }
@@ -62,7 +63,6 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
     {
         Name = assetDto.Name,
         Type = Enum.Parse<AssetType>(assetDto.AssetTypeValue),
-        PurchaseCost = assetDto.PurchaseCost,
         PurchaseLink = assetDto.PurchaseLink,
         Notes = assetDto.Notes
     };
@@ -72,23 +72,84 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
     return Results.Ok(assetDto);
 });
 
-app.MapPut("/assets/{id}", (int id, Asset asset, FliprDbContext db) =>
+app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
 {
     // update an asset
     Asset? currentAsset = db.Assets.Find(id);
     if (currentAsset == null) return Results.NotFound();
 
-    currentAsset.Name = asset.Name;
-    currentAsset.Type = asset.Type;
-    currentAsset.PurchaseCost = asset.PurchaseCost;
+    // string length checks
+    if (asset.Name != null && asset.Name.Length > 100) return Results.BadRequest();
+    if (asset.Notes != null && asset.Notes.Length > 2000) return Results.BadRequest();
+    if (asset.AssetTypeValue != null && asset.AssetTypeValue.Length > 100) return Results.BadRequest();
+    if (asset.PurchaseLink != null && asset.PurchaseLink.Length > 2000) return Results.BadRequest();
+
+    // update strings
+    if (asset.Name != null) currentAsset.Name = asset.Name;
     currentAsset.PurchaseLink = asset.PurchaseLink;
-    currentAsset.BuildId = asset.BuildId;
-    currentAsset.PurchaseTransactionId = asset.PurchaseTransactionId;
-    currentAsset.PurchaseTransaction = asset.PurchaseTransaction;
-    currentAsset.ListingId = asset.ListingId;
+    currentAsset.Notes = asset.Notes;
+
+    if (asset.AssetTypeValue != null)
+    {
+        // update type
+        currentAsset.Type = Enum.Parse<AssetType>(asset.AssetTypeValue); // does this need a try?
+    }
+
+    if (asset.BuildId == null)
+    {
+        // remove build association if it is not specified
+        currentAsset.BuildId = null;
+    } else
+    {
+        // uodate asocciated build
+        Build? build = db.Builds.Find(asset.BuildId);
+        if (build != null)
+        {
+            currentAsset.BuildId = asset.BuildId;
+        }
+        else
+        {
+            return Results.NotFound();
+        }
+    }
+
+    if (asset.PurchaseTransactionId == null)
+    {
+        // remove transaction if it is not specified
+        currentAsset.PurchaseTransactionId = null;
+    } else
+    {
+        // update associated transaction
+        Transaction? transaction = db.Transactions.Find(asset.PurchaseTransactionId);
+        if (transaction != null)
+        {
+            currentAsset.PurchaseTransactionId = asset.PurchaseTransactionId;
+        } else
+        {
+            return Results.NotFound();
+        }
+    }
+
+    if (asset.ListingId == null)
+    {
+        // remove assocaited listing if it is not specified
+        currentAsset.ListingId = null;
+    } else
+    {
+        // update associated listing
+        Listing? listing = db.Listings.Find(asset.ListingId);
+        if (listing != null)
+        {
+            currentAsset.ListingId = asset.ListingId;
+        } else
+        {
+            return Results.NotFound();
+        }
+    }
+
     db.SaveChanges();
 
-    return Results.Ok(currentAsset);
+    return Results.Ok(currentAsset.ToAssetDto());
 });
 
 app.MapDelete("/assets/{id}", (int id, FliprDbContext db) =>
@@ -104,7 +165,7 @@ app.MapDelete("/assets/{id}", (int id, FliprDbContext db) =>
         // disassociate other assets from the build
         List<Asset> assets = db.Assets.Where((x) => x.BuildId != null && x.BuildId == build.Id).ToList();
         foreach (Asset a in assets) a.BuildId = null;
-        
+
         db.Builds.Remove(build);
     }
 
@@ -118,13 +179,13 @@ app.MapGet("/asset-types", () =>
 {
     // get a label and value for AssetType enum
     List<EnumOption> response = [];
-    
+
     foreach (AssetType type in Enum.GetValues<AssetType>())
     {
         string value = type.ToString();
         string? label = type.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
 
-        EnumOption option = new EnumOption{value=value, label=label != null ? label : value};
+        EnumOption option = new EnumOption { value = value, label = label != null ? label : value };
 
         response.Add(option);
     }
@@ -136,13 +197,13 @@ app.MapGet("/build-statuses", () =>
 {
     // get a label and value for BuildStatus enum
     List<EnumOption> response = [];
-    
+
     foreach (BuildStatus status in Enum.GetValues<BuildStatus>())
     {
         string value = status.ToString();
         string? label = status.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
 
-        EnumOption option = new EnumOption{value=value, label=label != null ? label : value};
+        EnumOption option = new EnumOption { value = value, label = label != null ? label : value };
 
         response.Add(option);
     }
@@ -162,14 +223,14 @@ app.MapGet("/builds", (FliprDbContext db) =>
 
         response.Add(build.ToBuildDto());
     }
-    
+
     return Results.Ok(response);
 });
 
 app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
 {
     // create a build
-    
+
     List<Asset> pcs = db.Assets.Where((x) => x.Type == AssetType.PC && x.Id == buildDto.PcAssetId).ToList();
 
     if (pcs.Count != 1)
@@ -198,7 +259,7 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
     if (assets.Count() != buildDto.AssetIds.Count()) return Results.BadRequest();
 
     foreach (Asset asset in assets)
-    {   
+    {
         // Asset should not be a PC
         if (asset.Type == AssetType.PC) return Results.BadRequest();
 
@@ -206,8 +267,8 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
         if (asset.BuildId != null) return Results.Conflict();
 
         asset.Build = build;
-    } 
-    
+    }
+
     db.SaveChanges();
     return Results.Ok();
 });
@@ -225,11 +286,11 @@ app.MapPut("/builds/{id}", (int id, BuildUpdateDto build, FliprDbContext db) =>
         // update status if it exists
         currentBuild.Status = Enum.Parse<BuildStatus>(build.BuildStatusValue);
     }
-    
+
     if (build.Notes != null)
     {
         // updates notes if it exists
-       currentBuild.Notes = build.Notes; 
+        currentBuild.Notes = build.Notes;
     }
 
     if (build.AssetIds != null)
@@ -282,7 +343,6 @@ app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
                         x.Id,
                         x.Name,
                         x.Type,
-                        x.PurchaseCost,
                         x.PurchaseLink,
                         x.BuildId,
                         x.PurchaseTransactionId,

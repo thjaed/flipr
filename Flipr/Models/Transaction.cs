@@ -10,8 +10,6 @@ public class Transaction
     public string Description { get; set; } = "";
     public decimal Amount { get; set; }
     public string? Notes { get; set; }
-    public int PotId { get; set; }
-    public required Pot Pot { get; set; }
     public ICollection<Asset> PurchaseAssets { get; set; } = [];
     public Sale? Sale { get; set; }
 }

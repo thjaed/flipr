@@ -16,7 +16,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207221705_InitialCreate";
+    public override string LastMigrationId => "20261212145026_RemovePots";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -47,9 +47,6 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Notes")
                     .HasColumnType("text");
-
-                b.Property<decimal?>("PurchaseCost")
-                    .HasColumnType("numeric");
 
                 b.Property<string>("PurchaseLink")
                     .HasColumnType("text");
@@ -128,24 +125,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("Listing");
-            });
-
-        modelBuilder.Entity("Flipr.Models.Pot", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.HasKey("Id");
-
-                b.ToTable("Pot");
+                b.ToTable("Listings");
             });
 
         modelBuilder.Entity("Flipr.Models.Sale", b =>
@@ -191,7 +171,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TransactionId")
                     .IsUnique();
 
-                b.ToTable("Sale");
+                b.ToTable("Sales");
             });
 
         modelBuilder.Entity("Flipr.Models.Transaction", b =>
@@ -215,17 +195,12 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Notes")
                     .HasColumnType("text");
 
-                b.Property<int>("PotId")
-                    .HasColumnType("integer");
-
                 b.Property<int>("Type")
                     .HasColumnType("integer");
 
                 b.HasKey("Id");
 
-                b.HasIndex("PotId");
-
-                b.ToTable("Transaction");
+                b.ToTable("Transactions");
             });
 
         modelBuilder.Entity("Flipr.Models.Asset", b =>
@@ -266,17 +241,6 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Transaction");
             });
 
-        modelBuilder.Entity("Flipr.Models.Transaction", b =>
-            {
-                b.HasOne("Flipr.Models.Pot", "Pot")
-                    .WithMany("Transactions")
-                    .HasForeignKey("PotId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Pot");
-            });
-
         modelBuilder.Entity("Flipr.Models.Build", b =>
             {
                 b.Navigation("Assets");
@@ -287,11 +251,6 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Assets");
 
                 b.Navigation("Sale");
-            });
-
-        modelBuilder.Entity("Flipr.Models.Pot", b =>
-            {
-                b.Navigation("Transactions");
             });
 
         modelBuilder.Entity("Flipr.Models.Transaction", b =>
