@@ -5,7 +5,6 @@ export interface Asset {
     name: string,
     assetTypeLabel: string,
     assetTypeValue: string,
-    purchaseCost: string,
     purchaseLink: string,
     buildSummary?: BuildSummaryDto,
     buildLabel: string,
@@ -17,7 +16,16 @@ export interface Asset {
 export interface AssetCreationDto {
     name: string,
     assetTypeValue: string,
-    purchaseCost?: string,
     purchaseLink?: string,
+    notes?: string
+}
+
+export interface AssetUpdateDto {
+    name?: string,
+    assetTypeValue?: string,
+    purchaseLink?: string,
+    buildId?: string,
+    purchaseTransactionId?: number,
+    listingId?: number,
     notes?: string
 }

@@ -51,7 +51,7 @@ public class AssetDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = "";
-    public string AssetTypeLabel { get; set; } = "";
+    public string AssetTypeLabel { get; set; } = ""; // TODO: make this an EnumOption
     public string AssetTypeValue { get; set; } = "";
     public decimal? PurchaseCost { get; set; }
     public string? PurchaseLink { get; set; }

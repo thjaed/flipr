@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { type Asset, type AssetCreationDto } from "../models/Asset.ts";
 import { getAssets, createAsset, deleteAsset } from "../api/assets.ts";
-import { Plus, Trash, PackageQuestionMark } from "lucide-react";
+import { Plus, Trash, PackageQuestionMark, SquarePen } from "lucide-react";
 import { getAssetIcon } from "../helpers/assetIcons.ts";
 import AssetCreationFlyout from "../components/AssetCreationFlyout.tsx";
+import AssetEditFlyout from "../components/AssetEditFlyout.tsx";
 
 export default function Assets() {
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] = useState<boolean>(false);
+  const [editingAsset, setEditingAsset] = useState<Asset>();
+  const [isEditFlyoutOpen, setIsEditFlyoutOpen] = useState<boolean>(false);
 
   async function loadAssets() {
     try {
@@ -95,15 +98,28 @@ export default function Assets() {
                         </div>
                       </div>
 
-                      <button
-                        onClick={() => handleAssetDeletion(asset.id)}
-                        className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
-                      >
-                        <Trash
-                          size={20}
-                          className="group-hover:text-red-600/80 transition-colors"
-                        />
-                      </button>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => {
+                            setEditingAsset(asset);
+                            setIsCreationFlyoutOpen(false);
+                            setIsEditFlyoutOpen(true);
+                          }}
+                          className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
+                        >
+                          <SquarePen size={20} />
+                        </button>
+
+                        <button
+                          onClick={() => handleAssetDeletion(asset.id)}
+                          className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
+                        >
+                          <Trash
+                            size={20}
+                            className="group-hover:text-red-600/80 transition-colors"
+                          />
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -119,16 +135,24 @@ export default function Assets() {
           ) : (
             <></>
           )}
-
         </main>
         <aside>
           <AssetCreationFlyout
             onClose={() => setIsCreationFlyoutOpen(false)}
             open={isCreationFlyoutOpen}
             onAssetCreation={(assetName, type) => {
-                handleAssetCreation(assetName, type);
-                setIsCreationFlyoutOpen(false);
-              }}
+              handleAssetCreation(assetName, type);
+              setIsCreationFlyoutOpen(false);
+            }}
+          />
+
+          <AssetEditFlyout
+            onClose={() => setIsEditFlyoutOpen(false)}
+            onAssetModification={() => {
+              loadAssets();
+            }}
+            open={isEditFlyoutOpen}
+            asset={editingAsset}
           />
         </aside>
       </div>

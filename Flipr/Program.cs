@@ -84,6 +84,16 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
     if (asset.AssetTypeValue != null && asset.AssetTypeValue.Length > 100) return Results.BadRequest();
     if (asset.PurchaseLink != null && asset.PurchaseLink.Length > 2000) return Results.BadRequest();
 
+    // trim whitespace from start and end of strings
+    if (asset.Name != null) asset.Name = asset.Name.Trim();
+    if (asset.PurchaseLink != null) asset.PurchaseLink = asset.PurchaseLink.Trim();
+    if (asset.Notes != null) asset.Notes = asset.Notes.Trim();
+
+    // make empty strings null
+    if (asset.Name == "") asset.Name = null;
+    if (asset.PurchaseLink == "") asset.PurchaseLink = null;
+    if (asset.Notes == "") asset.Notes = null;
+
     // update strings
     if (asset.Name != null) currentAsset.Name = asset.Name;
     currentAsset.PurchaseLink = asset.PurchaseLink;
@@ -92,7 +102,16 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
     if (asset.AssetTypeValue != null)
     {
         // update type
-        currentAsset.Type = Enum.Parse<AssetType>(asset.AssetTypeValue); // does this need a try?
+        AssetType type = Enum.Parse<AssetType>(asset.AssetTypeValue);
+
+        if (currentAsset.Type == AssetType.PC && type != AssetType.PC)
+        {
+            // if the type is changing from a PC, remove a build that may be associated
+            Build? build = db.Builds.Find(currentAsset.BuildId);
+            if (build != null) db.Builds.Remove(build); 
+
+        }
+        currentAsset.Type = type; // does this need a try?
     }
 
     if (asset.BuildId == null)
@@ -101,6 +120,9 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
         currentAsset.BuildId = null;
     } else
     {
+        // builds can only have 1 PC and changing the PC gets dangerous
+        if (currentAsset.Type == AssetType.PC) return Results.BadRequest();
+
         // uodate asocciated build
         Build? build = db.Builds.Find(asset.BuildId);
         if (build != null)

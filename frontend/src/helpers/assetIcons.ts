@@ -14,9 +14,9 @@ export function getAssetIcon(type: string): LucideIcon {
             return HardDrive
         case "Motherboard":
             return CircuitBoard
-        case "Power Supply":
+        case "PSU":
             return Zap
-        case "PC Case":
+        case "Case":
             return PcCase
         case "Cable":
             return Cable
