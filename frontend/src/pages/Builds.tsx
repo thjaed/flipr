@@ -62,7 +62,11 @@ export default function Builds() {
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold">Your Builds</h1>
             <button
-              onClick={() => setIsCreationFlyoutOpen(true)}
+              onClick={() => {
+                setIsEditFlyoutOpen(false);
+                setIsCreationFlyoutOpen(true);
+
+              }}
               className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
             >
               <span className="flex gap-1 px-1 items-center">
@@ -99,7 +103,9 @@ export default function Builds() {
                     <button
                       onClick={() => {
                         setEditingBuild(build);
+                        setIsCreationFlyoutOpen(false);
                         setIsEditFlyoutOpen(true);
+                        
                       }}
                       className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
                     >
