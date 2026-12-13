@@ -28,7 +28,7 @@ export default function Flyout(props: FlyoutProps) {
               <X size={32} strokeWidth={1.5} />
             </button>
           </div>
-          <div className="h-full">{props.children}</div>
+          <div className="h-full min-h-0">{props.children}</div>
         </div>
       </div>
     </>
