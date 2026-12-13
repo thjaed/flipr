@@ -29,7 +29,7 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
   async function handleBuildCreation(pc_id: number, asset_ids: number[]) {
     // creates a build with a PC and a list of asset IDs (can be empty)
     try {
-      const build: BuildCreationDto = { pcAssetId: pc_id, assetIds: asset_ids };
+      const build: BuildCreationDto = { pcAssetId: pc_id, assetIds: asset_ids, newAssets: [] };
       await createBuild(build);
       props.onBuildCreation();
       props.onClose();

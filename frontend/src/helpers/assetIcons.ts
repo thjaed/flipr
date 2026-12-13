@@ -1,4 +1,4 @@
-import { Cable, CircuitBoard, Cpu, Gpu, HardDrive, MemoryStick, Package, PcCase, Zap, type LucideIcon } from "lucide-react";
+import { Cable, Cpu, Gpu, HardDrive, MemoryStick, Package, PcCase, type LucideIcon } from "lucide-react";
 
 export function getAssetIcon(type: string): LucideIcon {
     switch (type) {
@@ -12,13 +12,7 @@ export function getAssetIcon(type: string): LucideIcon {
             return MemoryStick
         case "Storage":
             return HardDrive
-        case "Motherboard":
-            return CircuitBoard
-        case "PSU":
-            return Zap
-        case "Case":
-            return PcCase
-        case "Cable":
+        case "PowerCable":
             return Cable
         default:
             return Package

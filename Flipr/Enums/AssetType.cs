@@ -19,17 +19,8 @@ public enum AssetType
     [Display(Name = "Storage")]
     Storage,
 
-    [Display(Name = "Motherboard")]
-    Motherboard,
-
-    [Display(Name = "Power Supply")]
-    PSU,
-
-    [Display(Name = "PC Case")]
-    Case,
-
-    [Display(Name = "Cable")]
-    Cable,
+    [Display(Name = "Power Cable")]
+    PowerCable,
 
     [Display(Name = "Other")]
     Other

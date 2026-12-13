@@ -108,7 +108,7 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
         {
             // if the type is changing from a PC, remove a build that may be associated
             Build? build = db.Builds.Find(currentAsset.BuildId);
-            if (build != null) db.Builds.Remove(build); 
+            if (build != null) db.Builds.Remove(build);
 
         }
         currentAsset.Type = type; // does this need a try?
@@ -118,7 +118,8 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
     {
         // remove build association if it is not specified
         currentAsset.BuildId = null;
-    } else
+    }
+    else
     {
         // builds can only have 1 PC and changing the PC gets dangerous
         if (currentAsset.Type == AssetType.PC) return Results.BadRequest();
@@ -139,14 +140,16 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
     {
         // remove transaction if it is not specified
         currentAsset.PurchaseTransactionId = null;
-    } else
+    }
+    else
     {
         // update associated transaction
         Transaction? transaction = db.Transactions.Find(asset.PurchaseTransactionId);
         if (transaction != null)
         {
             currentAsset.PurchaseTransactionId = asset.PurchaseTransactionId;
-        } else
+        }
+        else
         {
             return Results.NotFound();
         }
@@ -156,14 +159,16 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
     {
         // remove assocaited listing if it is not specified
         currentAsset.ListingId = null;
-    } else
+    }
+    else
     {
         // update associated listing
         Listing? listing = db.Listings.Find(asset.ListingId);
         if (listing != null)
         {
             currentAsset.ListingId = asset.ListingId;
-        } else
+        }
+        else
         {
             return Results.NotFound();
         }
@@ -253,21 +258,40 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
 {
     // create a build
 
-    List<Asset> pcs = db.Assets.Where((x) => x.Type == AssetType.PC && x.Id == buildDto.PcAssetId).ToList();
-
-    if (pcs.Count != 1)
+    Asset pc;
+    if (buildDto.PcAssetId != null && buildDto.newPC == null)
     {
-        // PC ID specified doesn't exist or isnt a PC
+        // create build with existing PC
+        List<Asset> pcs = db.Assets.Where((x) => x.Type == AssetType.PC && x.Id == buildDto.PcAssetId).ToList();
+
+        if (pcs.Count != 1)
+        {
+            // PC ID specified doesn't exist or isnt a PC
+            return Results.BadRequest();
+        }
+        pc = pcs[0];
+        // PC already assigned to another build
+        if (pc.BuildId != null) return Results.Conflict();
+
+        // PC ID in asset IDs
+        if (buildDto.AssetIds.Contains(pc.Id)) return Results.BadRequest();
+    }
+    else if (buildDto.newPC != null && buildDto.PcAssetId == null)
+    {
+        // create a new pc
+        pc = new Asset
+        {
+            Name = buildDto.newPC.Name,
+            Type = AssetType.PC,
+            PurchaseLink = buildDto.newPC.PurchaseLink,
+            Notes = buildDto.newPC.Notes
+        };
+        db.Assets.Add(pc);
+    } else
+    {
+        // no pc or 2 pcs
         return Results.BadRequest();
     }
-
-    Asset pc = pcs[0];
-
-    // PC already assigned to another build
-    if (pc.BuildId != null) return Results.Conflict();
-
-    // PC ID in asset IDs
-    if (buildDto.AssetIds.Contains(pc.Id)) return Results.BadRequest();
 
     Build build = new Build();
     db.Builds.Add(build);
@@ -275,20 +299,43 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
     pc.Build = build;
 
     List<int> ids = buildDto.AssetIds;
-    List<Asset> assets = db.Assets.Where(x => ids.Contains(x.Id)).ToList();
 
-    // not every asset ID exists or there are duplicates (count mismatch)
-    if (assets.Count() != buildDto.AssetIds.Count()) return Results.BadRequest();
-
-    foreach (Asset asset in assets)
+    if (ids.Count() > 0)
     {
-        // Asset should not be a PC
-        if (asset.Type == AssetType.PC) return Results.BadRequest();
+        // assign existing assets to build
+        List<Asset> assets = db.Assets.Where(x => ids.Contains(x.Id)).ToList();
 
-        // Asset is already assigned to another build
-        if (asset.BuildId != null) return Results.Conflict();
+        // not every asset ID exists or there are duplicates (count mismatch)
+        if (assets.Count() != buildDto.AssetIds.Count()) return Results.BadRequest();
 
-        asset.Build = build;
+        foreach (Asset asset in assets)
+        {
+            // Asset should not be a PC
+            if (asset.Type == AssetType.PC) return Results.BadRequest();
+
+            // Asset is already assigned to another build
+            if (asset.BuildId != null) return Results.Conflict();
+
+            asset.Build = build;
+        }
+    }
+
+    List<AssetCreationDto> NewAssets = buildDto.NewAssets;
+    if (NewAssets.Count() > 0)
+    {
+        // create new assets and assign them to this build
+        foreach (AssetCreationDto newAsset in NewAssets)
+        {
+            Asset asset = new Asset
+            {
+            Name = newAsset.Name,
+            Type = Enum.Parse<AssetType>(newAsset.AssetTypeValue),
+            PurchaseLink = newAsset.PurchaseLink,
+            Notes = newAsset.Notes,
+            BuildId=build.Id
+            };
+            db.Assets.Add(asset);
+        }
     }
 
     db.SaveChanges();

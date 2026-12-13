@@ -1,3 +1,4 @@
+import type { AssetCreationDto } from "./Asset"
 import type { EnumOption } from "./EnumOption"
 
 export interface Build {
@@ -13,7 +14,9 @@ export interface BuildSummaryDto {
 }
 
 export interface BuildCreationDto {
-    pcAssetId: number,
+    pcAssetId?: number,
+    newPC?: AssetCreationDto,
+    newAssets: AssetCreationDto[]
     assetIds: number[]
 }
 
