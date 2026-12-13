@@ -326,13 +326,18 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
         // create new assets and assign them to this build
         foreach (AssetCreationDto newAsset in NewAssets)
         {
+            AssetType type = Enum.Parse<AssetType>(newAsset.AssetTypeValue);
+            
+            // Asset should not be a PC
+            if (type == AssetType.PC) return Results.BadRequest();
+
             Asset asset = new Asset
             {
             Name = newAsset.Name,
-            Type = Enum.Parse<AssetType>(newAsset.AssetTypeValue),
+            Type = type,
             PurchaseLink = newAsset.PurchaseLink,
             Notes = newAsset.Notes,
-            BuildId=build.Id
+            Build=build
             };
             db.Assets.Add(asset);
         }

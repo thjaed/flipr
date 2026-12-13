@@ -44,7 +44,7 @@ public class BuildSummaryDto
 public class BuildCreationDto
 {
     public int? PcAssetId { get; set; }
-    public Asset? newPC { get; set; }
+    public AssetCreationDto? newPC { get; set; }
     public List<AssetCreationDto> NewAssets { get; set; } = [];
     public List<int> AssetIds { get; set; } = [];
 }
