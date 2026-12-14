@@ -16,8 +16,7 @@ export interface Asset {
 export interface AssetCreationDto {
     name: string,
     assetTypeValue: string,
-    purchaseLink?: string,
-    notes?: string
+    purchaseLink?: string
 }
 
 export interface AssetUpdateDto {

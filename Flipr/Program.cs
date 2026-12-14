@@ -58,13 +58,25 @@ app.MapGet("/assets", (FliprDbContext db) =>
 
 app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
 {
+    if (assetDto.Name == null || assetDto.AssetTypeValue == null) return Results.BadRequest();
+
+    // string length checks
+    if (assetDto.Name.Length > 100) return Results.BadRequest();
+    if (assetDto.AssetTypeValue.Length > 100) return Results.BadRequest();
+    if (assetDto.PurchaseLink != null && assetDto.PurchaseLink.Length > 2000) return Results.BadRequest();
+
+    // trim whitespace
+    assetDto.Name = assetDto.Name.Trim();
+    if (assetDto.PurchaseLink != null) assetDto.PurchaseLink = assetDto.PurchaseLink.Trim();
+
+    if (assetDto.Name == "" || assetDto.PurchaseLink == "") return Results.BadRequest();
+
     // add an asset
     Asset asset = new Asset
     {
         Name = assetDto.Name,
         Type = Enum.Parse<AssetType>(assetDto.AssetTypeValue),
-        PurchaseLink = assetDto.PurchaseLink,
-        Notes = assetDto.Notes
+        PurchaseLink = assetDto.PurchaseLink
     };
     db.Assets.Add(asset);
     db.SaveChanges();
@@ -283,11 +295,11 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
         {
             Name = buildDto.newPC.Name,
             Type = AssetType.PC,
-            PurchaseLink = buildDto.newPC.PurchaseLink,
-            Notes = buildDto.newPC.Notes
+            PurchaseLink = buildDto.newPC.PurchaseLink
         };
         db.Assets.Add(pc);
-    } else
+    }
+    else
     {
         // no pc or 2 pcs
         return Results.BadRequest();
@@ -327,17 +339,16 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
         foreach (AssetCreationDto newAsset in NewAssets)
         {
             AssetType type = Enum.Parse<AssetType>(newAsset.AssetTypeValue);
-            
+
             // Asset should not be a PC
             if (type == AssetType.PC) return Results.BadRequest();
 
             Asset asset = new Asset
             {
-            Name = newAsset.Name,
-            Type = type,
-            PurchaseLink = newAsset.PurchaseLink,
-            Notes = newAsset.Notes,
-            Build=build
+                Name = newAsset.Name,
+                Type = type,
+                PurchaseLink = newAsset.PurchaseLink,
+                Build = build
             };
             db.Assets.Add(asset);
         }
