@@ -3,6 +3,7 @@ import Assets from "./pages/Assets.tsx";
 import Builds from "./pages/Builds.tsx";
 import Layout from "./Layout.tsx";
 import Home from "./pages/Home.tsx";
+import Transactions from "./pages/Transactions.tsx";
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
           <Route index element={<Home />}></Route>
           <Route path="/assets" element={<Assets />} />
           <Route path="/builds" element={<Builds />} />
+          <Route path="/transactions" element={<Transactions />} />
         </Route>
       </Routes>
     </BrowserRouter>

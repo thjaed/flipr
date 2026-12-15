@@ -492,4 +492,32 @@ app.MapPost("/builds/{build_id}/assets", (int build_id, List<int> asset_ids, Fli
     return Results.Ok();
 });
 
+app.MapGet("/transactions", (FliprDbContext db) =>
+{
+    // get transactions
+    List<Transaction> transactions = db.Transactions.ToList();
+    // convert to summary DTOs
+    List<TransactionSummaryDto> response = transactions.Select((x) => x.ToTransactionSummaryDto()).ToList();
+
+    return Results.Ok(response);
+});
+
+app.MapPost("/transactions", (FliprDbContext db) =>
+{
+    // record a transaction
+    Console.WriteLine("hello");
+    
+    Transaction transaction = new Transaction
+    {
+        Date=DateOnly.FromDateTime(DateTime.Now),
+        Type=TransactionType.Income,
+        Description="Test transaction",
+        Amount=10
+    };
+
+    db.Transactions.Add(transaction);
+    db.SaveChanges();
+    return Results.Ok();
+});
+
 app.Run();

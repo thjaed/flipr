@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import type { ReactNode } from "react";
 import type { To } from "react-router-dom";
 import clsx from "clsx";
-import { House , Package, PcCase } from "lucide-react";
+import { House , Package, PcCase, Landmark } from "lucide-react";
 
 interface SidebarLinkProps {
   to: To;
@@ -32,6 +32,7 @@ export default function Sidebar() {
         <SidebarLink to="/"><House size={18} />Home</SidebarLink>
         <SidebarLink to="/assets"><Package size={18} />Assets</SidebarLink>
         <SidebarLink to="/builds"><PcCase size={18} />Builds</SidebarLink>
+        <SidebarLink to="/transactions"><Landmark size={18} />Transactions</SidebarLink>
       </div>
     </>
   );
