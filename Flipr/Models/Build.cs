@@ -31,7 +31,7 @@ public class BuildDto
 {
     public int Id { get; set; }
     public string PcName { get; set; } = "";
-    public EnumOption BuildStatus { get; set; } = new EnumOption{};
+    public required EnumOption BuildStatus { get; set; }
     public string? Notes { get; set; }
 }
 

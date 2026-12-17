@@ -1,5 +1,5 @@
 public class EnumOption
 {
-    public string value { get; set; } = "";
-    public string label { get; set; } = "";
+    public required string value { get; set; }
+    public required string label { get; set; }
 }

@@ -16,7 +16,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212145026_RemovePots";
+    public override string LastMigrationId => "20261216220141_SomeChanges";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -188,7 +188,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("Date")
                     .HasColumnType("date");
 
-                b.Property<string>("Description")
+                b.Property<string>("Memo")
                     .IsRequired()
                     .HasColumnType("text");
 

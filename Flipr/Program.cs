@@ -502,21 +502,25 @@ app.MapGet("/transactions", (FliprDbContext db) =>
     return Results.Ok(response);
 });
 
-app.MapPost("/transactions", (FliprDbContext db) =>
+app.MapPost("/transactions", (TransactionCreationDto transactionDto, FliprDbContext db) =>
 {
-    // record a transaction
-    Console.WriteLine("hello");
-    
+    // record/create a transaction
+    if (transactionDto.Date > DateOnly.FromDateTime(DateTime.Today))
+    {
+        return Results.BadRequest("Date cannot be in the future");
+    }
+
     Transaction transaction = new Transaction
     {
-        Date=DateOnly.FromDateTime(DateTime.Now),
-        Type=TransactionType.Income,
-        Description="Test transaction",
-        Amount=10
+        Date=transactionDto.Date,
+        Type=Enum.Parse<TransactionType>(transactionDto.TypeValue),
+        Memo=transactionDto.Memo,
+        Amount=transactionDto.Amount
     };
 
     db.Transactions.Add(transaction);
     db.SaveChanges();
+
     return Results.Ok();
 });
 

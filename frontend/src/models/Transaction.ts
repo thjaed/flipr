@@ -4,15 +4,15 @@ export interface TransactionSummaryDto {
     id: string,
     date: string,
     type: EnumOption,
-    description: string,
+    memo: string,
     amount: string
 }
 
 export interface TransactionCreationDto {
     date: string,
-    type: string,
-    description: string,
-    amount: string,
+    typeValue: string,
+    memo: string,
+    amount: number,
     notes?: string,
-    purchaseAssets: number[]
+    purchaseAssets?: number[]
 }

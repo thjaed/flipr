@@ -1,4 +1,4 @@
-import type { TransactionSummaryDto } from "../models/Transaction";
+import type { TransactionCreationDto, TransactionSummaryDto } from "../models/Transaction";
 
 export async function getTransactions() {
     const response = await fetch("http://localhost:5023/transactions");
@@ -11,15 +11,16 @@ export async function getTransactions() {
     }
 }
 
-export async function recordTransaction() {
+export async function recordTransaction(transaction: TransactionCreationDto) {
     const response = await fetch("http://localhost:5023/transactions", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
+        body: JSON.stringify(transaction)
     })
 
     if (!response.ok) {
-        throw new Error(`Failed to record transaction`)
+        throw new Error(`Failed to record transaction (${response.status})`)
     }
 }
