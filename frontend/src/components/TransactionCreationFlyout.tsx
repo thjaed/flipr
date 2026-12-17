@@ -4,7 +4,7 @@ import { recordTransaction } from "../api/transaction";
 import type { TransactionCreationDto } from "../models/Transaction";
 import { DatePicker } from "./ui/DatePicker";
 import { format } from "date-fns";
-
+import { CurrencyInput } from "./ui/CurrencyInput";
 
 interface TransactionCreationFlyoutProps {
   open: boolean;
@@ -30,19 +30,19 @@ export default function TransactionCreationFlyout(
 
   async function handleTransactionCreation() {
     try {
-        if (!date) throw new Error("No date specified")
-        
-        const transaction: TransactionCreationDto = {
-            memo: memo,
-            date: format(date.toDateString(), "yyyy-MM-dd"),
-            typeValue: "Income",
-            amount: amount
-        }
-        await recordTransaction(transaction);
-        props.onTransactionCreation();
-        close();
+      if (!date) throw new Error("No date specified");
+
+      const transaction: TransactionCreationDto = {
+        memo: memo,
+        date: format(date.toDateString(), "yyyy-MM-dd"),
+        typeValue: "Income",
+        amount: amount,
+      };
+      await recordTransaction(transaction);
+      props.onTransactionCreation();
+      close();
     } catch (e) {
-        console.error(e)
+      console.error(e);
     }
   }
 
@@ -54,14 +54,20 @@ export default function TransactionCreationFlyout(
             <label>Memo</label>
             <input
               className="flex-1 p-1 border border-neutral-600"
-              placeholder="Dell Optiplex 3050"
+              placeholder="CPU purchase"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
             ></input>
           </span>
 
-          <DatePicker onChange={setDate} value={date}></DatePicker>
+          <span className="flex items-center gap-2">
+            <label>Date</label>
+            <DatePicker onChange={setDate} value={date} />
+          </span>
 
+          <span className="flex items-center gap-2">
+            <CurrencyInput />
+          </span>
         </div>
         <div className="mt-4 flex justify-end">
           <button
