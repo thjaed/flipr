@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import Flyout from "./Flyout";
-import { recordTransaction } from "../api/transaction";
+import { getTransactionTypes, recordTransaction } from "../api/transaction";
 import type { TransactionCreationDto } from "../models/Transaction";
 import { DatePicker } from "./ui/DatePicker";
 import { format } from "date-fns";
 import { CurrencyInput } from "./ui/CurrencyInput";
+import { type EnumOption } from "@/models/EnumOption";
+import { EnumSelect } from "./ui/EnumSelect";
 
 interface TransactionCreationFlyoutProps {
   open: boolean;
@@ -18,6 +20,7 @@ export default function TransactionCreationFlyout(
   const [memo, setMemo] = useState("");
   const [amount, setAmount] = useState(0);
   const [date, setDate] = useState<Date>();
+  const [transactionTypes, setTransactionTypes] = useState<EnumOption[]>();
   const [typeValue, setTypeValue] = useState<null | string>(null);
 
   function close() {
@@ -46,6 +49,24 @@ export default function TransactionCreationFlyout(
     }
   }
 
+  async function loadTransactionTypes() {
+    try {
+      setTransactionTypes(await getTransactionTypes());
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  useEffect(() => {
+    loadTransactionTypes();
+  }, [])
+
+  useEffect(() => {
+    if (transactionTypes && transactionTypes.length > 0) {
+      setTypeValue(transactionTypes[0].value)
+    }
+  }, [transactionTypes])
+
   return (
     <Flyout open={props.open} onClose={close} title="Record a Transaction">
       <div className="flex flex-col h-full justify-between">
@@ -68,6 +89,10 @@ export default function TransactionCreationFlyout(
           <span className="flex items-center gap-2">
             <CurrencyInput />
           </span>
+
+          <span className="flex items-center gap-2">
+            <EnumSelect enumOptions={transactionTypes} label="Select Transaction Type" />
+          </span>          
         </div>
         <div className="mt-4 flex justify-end">
           <button

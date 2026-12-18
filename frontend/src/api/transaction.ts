@@ -1,3 +1,4 @@
+import type { EnumOption } from "@/models/EnumOption";
 import type { TransactionCreationDto, TransactionSummaryDto } from "../models/Transaction";
 
 export async function getTransactions() {
@@ -8,6 +9,17 @@ export async function getTransactions() {
         return transactions;
     } else {
         throw new Error(`Failed to get transactions (${response.status})`)
+    }
+}
+
+export async function getTransactionTypes() {
+    const response = await fetch("http://localhost:5023/transaction-types");
+
+    if (response.ok) {
+        const types = await response.json() as EnumOption[];
+        return types;
+    } else {
+        throw new Error(`Failed to get transaction types (${response.status})`)
     }
 }
 

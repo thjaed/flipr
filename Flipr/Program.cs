@@ -502,6 +502,22 @@ app.MapGet("/transactions", (FliprDbContext db) =>
     return Results.Ok(response);
 });
 
+app.MapGet("/transaction-types", () =>
+{
+    // get a label and value for TransactionType enum
+    List<EnumOption> response = [];
+
+    foreach (TransactionType type in Enum.GetValues<TransactionType>())
+    {
+        string value = type.ToString();
+        string? label = type.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
+
+        EnumOption option = new EnumOption { value = value, label = label != null ? label : value };
+        response.Add(option);
+    }
+    
+    return Results.Ok(response);
+});
 app.MapPost("/transactions", (TransactionCreationDto transactionDto, FliprDbContext db) =>
 {
     // record/create a transaction
