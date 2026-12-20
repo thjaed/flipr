@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Field, FieldLabel } from "@/components/ui/field";
 
 interface DatePickerProps {
   value?: Date;
@@ -17,7 +18,9 @@ interface DatePickerProps {
 }
 export function DatePicker(props: DatePickerProps) {
   return (
-    <Popover>
+    <Field>
+      <FieldLabel>Date</FieldLabel>
+      <Popover>
       <PopoverTrigger
         render={
           <Button
@@ -39,5 +42,7 @@ export function DatePicker(props: DatePickerProps) {
         />
       </PopoverContent>
     </Popover>
+    </Field>
+    
   );
 }

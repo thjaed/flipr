@@ -7,6 +7,8 @@ import { format } from "date-fns";
 import { CurrencyInput } from "./ui/CurrencyInput";
 import { type EnumOption } from "@/models/EnumOption";
 import { EnumSelect } from "./ui/EnumSelect";
+import { InputField } from "./ui/InputField";
+import { Notes } from "./ui/Notes";
 
 interface TransactionCreationFlyoutProps {
   open: boolean;
@@ -18,28 +20,33 @@ export default function TransactionCreationFlyout(
   props: TransactionCreationFlyoutProps,
 ) {
   const [memo, setMemo] = useState("");
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState<number | null>(null);
   const [date, setDate] = useState<Date>();
   const [transactionTypes, setTransactionTypes] = useState<EnumOption[]>();
-  const [typeValue, setTypeValue] = useState<null | string>(null);
+  const [typeValue, setTypeValue] = useState<string | null>(null);
+  const [notes, setNotes] = useState("");
 
   function close() {
     setMemo("");
-    setAmount(0);
+    setAmount(null);
     setDate(undefined);
     setTypeValue(null);
+    setNotes("");
     props.onClose();
   }
 
   async function handleTransactionCreation() {
     try {
       if (!date) throw new Error("No date specified");
+      if (!amount) throw new Error("No amount specified");
+      if (!typeValue) throw new Error("No type specified");
 
       const transaction: TransactionCreationDto = {
         memo: memo,
         date: format(date.toDateString(), "yyyy-MM-dd"),
-        typeValue: "Income",
+        typeValue: typeValue,
         amount: amount,
+        notes: notes !== "" ? notes : undefined
       };
       await recordTransaction(transaction);
       props.onTransactionCreation();
@@ -59,40 +66,51 @@ export default function TransactionCreationFlyout(
 
   useEffect(() => {
     loadTransactionTypes();
-  }, [])
+  }, []);
 
   useEffect(() => {
     if (transactionTypes && transactionTypes.length > 0) {
-      setTypeValue(transactionTypes[0].value)
+      setTypeValue(transactionTypes[0].value);
     }
-  }, [transactionTypes])
+  }, [transactionTypes]);
 
   return (
     <Flyout open={props.open} onClose={close} title="Record a Transaction">
       <div className="flex flex-col h-full justify-between">
         <div className="flex flex-col gap-4 min-h-0 overflow-y-auto">
           <span className="flex items-center gap-2">
-            <label>Memo</label>
-            <input
-              className="flex-1 p-1 border border-neutral-600"
-              placeholder="CPU purchase"
+            <InputField
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-            ></input>
+              label="Memo"
+              description="A short description of this transaction."
+            />
+          </span>
+
+          <span className="flex items-center">
+            {transactionTypes && transactionTypes.length > 0 && (
+              <EnumSelect
+                enumOptions={transactionTypes}
+                label="Type"
+                value={typeValue}
+                onValueChange={(value) => setTypeValue(value)}
+              />
+            )}
+            <CurrencyInput
+              value={amount}
+              onChange={(value) => setAmount(value)}
+            />
           </span>
 
           <span className="flex items-center gap-2">
-            <label>Date</label>
             <DatePicker onChange={setDate} value={date} />
           </span>
 
-          <span className="flex items-center gap-2">
-            <CurrencyInput />
-          </span>
+          <div>
+            <Notes value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Type your notes for this transaction here." />
+          </div>
 
-          <span className="flex items-center gap-2">
-            <EnumSelect enumOptions={transactionTypes} label="Select Transaction Type" />
-          </span>          
+
         </div>
         <div className="mt-4 flex justify-end">
           <button

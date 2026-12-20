@@ -1,4 +1,6 @@
 using Flipr.Enums;
+using System.Reflection;
+using System.ComponentModel.DataAnnotations;
 
 namespace Flipr.Models;
 
@@ -15,12 +17,13 @@ public class Transaction
 
     public TransactionSummaryDto ToTransactionSummaryDto()
     {
+        string typeLabel = Type.GetType().GetField(Type.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? Type.ToString();
         return new TransactionSummaryDto
         {
           Id = Id,  
           Date = Date,
           Memo = Memo,
-          Type = new EnumOption{value=Type.ToString(), label=Type.ToString()},
+          Type = new EnumOption{value=Type.ToString(), label=typeLabel},
           Amount = Amount
         };
     }

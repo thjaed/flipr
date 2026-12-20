@@ -3,27 +3,30 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Field, FieldLabel } from "@/components/ui/field";
+
 import type { EnumOption } from "@/models/EnumOption"
-import {useState, useEffect, type ReactNode } from "react"
 
 interface EnumSelectProps {
   label: string,
-  enumOptions?: EnumOption[]
+  enumOptions: EnumOption[],
+  value: string | null,
+  onValueChange: (value: string | null) => void
 }
 
 export function EnumSelect(props: EnumSelectProps) {
   return (
-    <Select >
+    <Field>
+      <FieldLabel>{props.label}</FieldLabel>
+      <Select value={props.value} onValueChange={props.onValueChange} items={props.enumOptions}>
       <SelectTrigger className="w-full max-w-48">
-        <SelectValue placeholder={props.label} />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          <SelectLabel>Fruits</SelectLabel>
           {props.enumOptions?.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}
@@ -32,5 +35,6 @@ export function EnumSelect(props: EnumSelectProps) {
         </SelectGroup>
       </SelectContent>
     </Select>
+    </Field>
   )
 }

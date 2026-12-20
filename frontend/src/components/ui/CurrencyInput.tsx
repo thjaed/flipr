@@ -5,7 +5,7 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function formatCurrency(amount: number) {
   return Intl.NumberFormat("en-GB", {
@@ -15,26 +15,35 @@ function formatCurrency(amount: number) {
   }).format(amount);
 }
 
-export function CurrencyInput() {
+interface CurrencyInputProps {
+  value: number | null,
+  onChange: (value: number | null) => void
+}
+
+export function CurrencyInput(props: CurrencyInputProps) {
   const [input, setInput] = useState("");
-  const [value, setValue] = useState<number | "">("");
+
+  useEffect(() => {
+    if (props.value === null) {
+      setInput("")
+    }
+  }, [props.value])
 
   return (
     <Field>
-      <FieldLabel htmlFor="input-group-url">Amount</FieldLabel>
+      <FieldLabel>Amount</FieldLabel>
       <InputGroup>
         <InputGroupInput
-          id="input-group-url"
           value={input}
           inputMode="decimal"
           onChange={(e) => setInput(e.target.value.replace(/[^0-9.-]/g, ""))}
-          onFocus={() => setInput(String(value))}
+          onFocus={() => setInput(props.value ? String(props.value) : "")}
           onBlur={() => {
-            if (Number.isNaN(Number(input))) {
+            if (Number.isNaN(Number(input)) || Number(input) === 0) {
               setInput("");
-              setValue("");
+              props.onChange(null)
             } else {
-              setValue(Number(input) !== 0 ? Number(input) : "");
+              props.onChange(Number(input) !== 0 ? Number(input) : null);
               setInput((input !== "" ? formatCurrency(Number(input)): ""));
             }
           }}
