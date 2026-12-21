@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { type Asset, type AssetCreationDto } from "../models/Asset.ts";
 import { getAssets, createAsset, deleteAsset } from "../api/assets.ts";
 import { Plus, Trash, PackageQuestionMark, SquarePen } from "lucide-react";
-import { getAssetIcon } from "../helpers/assetIcons.ts";
+import { getAssetIcon } from "../helpers/icons.ts";
 import AssetCreationFlyout from "../components/AssetCreationFlyout.tsx";
 import AssetEditFlyout from "../components/AssetEditFlyout.tsx";
 

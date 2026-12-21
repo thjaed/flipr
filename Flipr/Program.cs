@@ -495,7 +495,7 @@ app.MapPost("/builds/{build_id}/assets", (int build_id, List<int> asset_ids, Fli
 app.MapGet("/transactions", (FliprDbContext db) =>
 {
     // get transactions
-    List<Transaction> transactions = db.Transactions.ToList();
+    List<Transaction> transactions = db.Transactions.OrderByDescending((x) => x.Date).ToList();
     // convert to summary DTOs
     List<TransactionSummaryDto> response = transactions.Select((x) => x.ToTransactionSummaryDto()).ToList();
 

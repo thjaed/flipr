@@ -4,18 +4,18 @@ namespace Flipr.Enums;
 
 public enum TransactionType
 {
-    [Display(Name="Contribution")]
-    Contribution,
+    [Display(Name="Income")]
+    Income,
+
+    [Display(Name="Purchase")]
+    Purchase,
 
     [Display(Name="Refund")]
     Refund,
 
-    [Display(Name="Income")]
-    Income,
+    [Display(Name="Customer Refund")]
+    CustomerRefund,
 
-    [Display(Name="Expenditure")]
-    Expenditure,
-
-    [Display(Name="Personal Reimbursement")]
-    PersonalReimbursement
+    [Display(Name="Other")]
+    Other,
 }

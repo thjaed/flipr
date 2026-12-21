@@ -4,7 +4,7 @@ import Sidebar from "./components/Sidebar";
 export default function Layout() {
   return (
     <>
-    <main className="flex gap-2 bg-black text-white">
+    <main className="flex gap-2 bg-background text-foreground">
         <Sidebar />
         
         <Outlet />

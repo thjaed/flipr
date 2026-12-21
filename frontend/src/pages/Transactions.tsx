@@ -1,22 +1,10 @@
 import { useEffect, useState } from "react";
 import { type TransactionSummaryDto } from "../models/Transaction";
 import { getTransactions } from "../api/transaction";
-import { Plus } from "lucide-react";
+import { Landmark, Plus } from "lucide-react";
 import TransactionCreationFlyout from "../components/TransactionCreationFlyout";
+import { TransactionTable } from "@/components/ui/TransactionTable";
 
-function renderTransaction(transaction: TransactionSummaryDto) {
-  return (
-    <li
-      key={transaction.id}
-      className="flex items-center gap-6 px-5 py-4 border border-neutral-800 justify-between"
-    >
-      <p>{transaction.memo}</p>
-      <p>{transaction.amount}</p>
-      <p>{transaction.date}</p>
-      <p>{transaction.type.label}</p>
-    </li>
-  );
-}
 export default function Transactions() {
   const [transactions, setTransactions] = useState<
     TransactionSummaryDto[] | null
@@ -42,7 +30,7 @@ export default function Transactions() {
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold">Your Transactions</h1>
             <button
-              className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
+              className="bg-primary p-2 hover:cursor-pointer border border-transparent hover:border-white"
               onClick={() => {
                 setIsCreationFlyoutOpen(true);
               }}
@@ -54,10 +42,22 @@ export default function Transactions() {
             </button>
           </div>
 
-          {transactions && transactions.length > 0 && (
-            <ul className="divide-y divide-neutral-600 border-neutral-600 bg-neutral-950 shadow-sm my-6">
-              {transactions.map((x) => renderTransaction(x))}
-            </ul>
+          {transactions && transactions.length > 0 ? (
+            <TransactionTable
+              transactions={
+                transactions && transactions.length > 0 ? transactions : []
+              }
+            />
+          ) : (
+            transactions &&
+            transactions.length === 0 && (
+              <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
+                <Landmark size={64} />
+                <p className="text-lg">
+                  You haven't recorded any transactions yet.
+                </p>
+              </div>
+            )
           )}
         </main>
         <aside>

@@ -14,7 +14,7 @@ function SidebarLink({ to, children }: SidebarLinkProps) {
     <NavLink
       to={to}
       className={({ isActive }) =>
-        clsx("p-3 pl-4 hover:bg-neutral-900 text-neutral-300", isActive && "bg-neutral-900 border-r-4 border-green-700")
+        clsx("p-3 pl-4 hover:bg-sidebar-accent", isActive && "bg-sidebar-accent border-r-2 border-sidebar-primary")
       }
     >
       <span className="flex gap-3 items-center">
@@ -26,7 +26,7 @@ function SidebarLink({ to, children }: SidebarLinkProps) {
 export default function Sidebar() {
   return (
     <>
-      <div className="w-60 min-h-screen border-r border-neutral-900 bg-neutral-950 flex flex-col">
+      <div className="w-60 min-h-screen border-r border-sidebar-border bg-sidebar text-sidebar-foreground flex flex-col">
         <h1 className="text-2xl font-bold p-5 pr-6">Flipr</h1>
           
         <SidebarLink to="/"><House size={18} />Home</SidebarLink>

@@ -5,7 +5,7 @@ export interface TransactionSummaryDto {
     date: string,
     type: EnumOption,
     memo: string,
-    amount: string
+    amount: number
 }
 
 export interface TransactionCreationDto {

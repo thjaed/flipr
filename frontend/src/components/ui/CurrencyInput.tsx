@@ -6,14 +6,7 @@ import {
 } from "@/components/ui/input-group";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { useEffect, useState } from "react";
-
-function formatCurrency(amount: number) {
-  return Intl.NumberFormat("en-GB", {
-    style: "decimal",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}
+import { formatCurrencyDecimal } from "@/helpers/currency";
 
 interface CurrencyInputProps {
   value: number | null;
@@ -54,7 +47,7 @@ export function CurrencyInput(props: CurrencyInputProps) {
               props.onChange(null);
             } else {
               props.onChange(Number(input) !== 0 ? Number(input) : null);
-              setInput(input !== "" ? formatCurrency(Number(input)) : "");
+              setInput(input !== "" ? formatCurrencyDecimal(Number(input)) : "");
             }
           }}
         />
