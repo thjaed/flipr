@@ -1,9 +1,4 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/helpers/currency";
 import { formatDate } from "@/helpers/date";
 import { getTransactionIcon } from "@/helpers/icons";
@@ -12,13 +7,23 @@ import clsx from "clsx";
 
 interface TransactionTableProps {
   transactions: TransactionSummaryDto[];
+  onTransactionClick: (id: number) => void;
 }
 
-function renderTransaction(transaction: TransactionSummaryDto) {
+interface RenderTransactionProps {
+  transaction: TransactionSummaryDto;
+  onClick: () => void;
+}
+
+function renderTransaction({ transaction, onClick }: RenderTransactionProps) {
   const Icon = getTransactionIcon(transaction.type.value);
 
   return (
-    <TableRow key={transaction.id}>
+    <TableRow
+      key={transaction.id}
+      className="hover:cursor-pointer"
+      onClick={onClick}
+    >
       <TableCell className="w-px">
         <div className="flex items-center justify-center size-10 p-2 rounded-lg bg-muted">
           <Icon size={18} />
@@ -50,7 +55,10 @@ export function TransactionTable(props: TransactionTableProps) {
     <Table className="text-sm">
       <TableBody>
         {props.transactions.map((transaction) =>
-          renderTransaction(transaction),
+          renderTransaction({
+            transaction,
+            onClick: () => props.onTransactionClick(transaction.id),
+          }),
         )}
       </TableBody>
     </Table>

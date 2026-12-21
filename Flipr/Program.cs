@@ -546,4 +546,41 @@ app.MapPost("/transactions", (TransactionCreationDto transactionDto, FliprDbCont
     return Results.Ok();
 });
 
+app.MapGet("/transactions/{id}", (int id, FliprDbContext db) =>
+{
+    // get individual transaction
+    Transaction? transaction = db.Transactions.Find(id);
+    if (transaction == null) return Results.NotFound();
+
+    return Results.Ok(transaction.ToTransactionDto());
+});
+
+app.MapPut("/transactions/{id}", (int id, TransactionEditDto transactionDto, FliprDbContext db) =>
+{
+    // edit a transaction
+    Transaction? transaction = db.Transactions.Find(id);
+    if (transaction == null) return Results.NotFound();
+
+    if (transactionDto.Date > DateOnly.FromDateTime(DateTime.Today))
+    {
+        return Results.BadRequest(new
+        {
+            errors = new
+            {
+                date = "Date cannot be in the future"
+            }
+        });
+    }
+
+    if (transactionDto.Date is DateOnly date) transaction.Date = date;
+    if (transactionDto.TypeValue != null) transaction.Type = Enum.Parse<TransactionType>(transactionDto.TypeValue);
+    if (transactionDto.Memo != null) transaction.Memo = transactionDto.Memo;
+    if (transactionDto.Amount is decimal amount) transaction.Amount = amount;
+    if (transactionDto.Notes != null) transaction.Notes = transactionDto.Notes;
+
+    db.SaveChanges();
+
+    return Results.Ok();
+});
+
 app.Run();

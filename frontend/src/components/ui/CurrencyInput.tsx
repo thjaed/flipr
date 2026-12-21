@@ -14,13 +14,17 @@ interface CurrencyInputProps {
   error?: string;
 }
 
+const parseValue = (value: string): number | null => {
+  const number = Number(value);
+
+  return value === "" || number === 0 || Number.isNaN(number) ? null : number;
+};
+
 export function CurrencyInput(props: CurrencyInputProps) {
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(`${props.value}`);
 
   useEffect(() => {
-    if (props.value === null) {
-      setInput("");
-    }
+    setInput(props.value === null ? "" : String(props.value));
   }, [props.value]);
 
   return (
@@ -32,24 +36,18 @@ export function CurrencyInput(props: CurrencyInputProps) {
           value={input}
           inputMode="decimal"
           onChange={(e) => {
-            setInput(e.target.value.replace(/[^0-9.-]/g, ""));
+            const value = e.target.value.replace(/[^0-9.-]/g, "");
 
-            if (Number.isNaN(Number(input)) || Number(input) === 0) {
-              props.onChange(null);
-            } else {
-              props.onChange(Number(input) !== 0 ? Number(input) : null);
-            }
+            setInput(value);
+            props.onChange(parseValue(value));
+          }}
+          onBlur={() => {
+            const value = parseValue(input);
+
+            setInput(value === null ? "" : formatCurrencyDecimal(value));
+            props.onChange(value);
           }}
           onFocus={() => setInput(props.value ? String(props.value) : "")}
-          onBlur={() => {
-            if (Number.isNaN(Number(input)) || Number(input) === 0) {
-              setInput("");
-              props.onChange(null);
-            } else {
-              props.onChange(Number(input) !== 0 ? Number(input) : null);
-              setInput(input !== "" ? formatCurrencyDecimal(Number(input)) : "");
-            }
-          }}
         />
         <InputGroupAddon>
           <InputGroupText>£ </InputGroupText>

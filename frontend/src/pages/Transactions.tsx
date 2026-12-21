@@ -4,12 +4,16 @@ import { getTransactions } from "../api/transaction";
 import { Landmark, Plus } from "lucide-react";
 import TransactionCreationFlyout from "../components/TransactionCreationFlyout";
 import { TransactionTable } from "@/components/ui/TransactionTable";
+import TransactionEditFlyout from "@/components/TransactionEditFlyout";
 
 export default function Transactions() {
   const [transactions, setTransactions] = useState<
     TransactionSummaryDto[] | null
   >(null);
   const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] = useState(false);
+  const [editingTransactionId, setEditingTransactionId] = useState<
+    number | null
+  >(null);
 
   async function loadTransactions() {
     try {
@@ -32,6 +36,7 @@ export default function Transactions() {
             <button
               className="bg-primary p-2 hover:cursor-pointer border border-transparent hover:border-white"
               onClick={() => {
+                setEditingTransactionId(null);
                 setIsCreationFlyoutOpen(true);
               }}
             >
@@ -47,6 +52,10 @@ export default function Transactions() {
               transactions={
                 transactions && transactions.length > 0 ? transactions : []
               }
+              onTransactionClick={(id) => {
+                setIsCreationFlyoutOpen(false);
+                setEditingTransactionId(id);
+              }}
             />
           ) : (
             transactions &&
@@ -63,8 +72,17 @@ export default function Transactions() {
         <aside>
           <TransactionCreationFlyout
             open={isCreationFlyoutOpen}
-            onClose={() => setIsCreationFlyoutOpen(false)}
+            onClose={() => {
+              setIsCreationFlyoutOpen(false);
+            }}
             onTransactionCreation={() => loadTransactions()}
+          />
+
+          <TransactionEditFlyout
+            open={editingTransactionId !== null}
+            onClose={() => setEditingTransactionId(null)}
+            onTransactionEdit={() => loadTransactions()}
+            transactonId={editingTransactionId}
           />
         </aside>
       </div>

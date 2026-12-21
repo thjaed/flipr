@@ -27,6 +27,32 @@ public class Transaction
           Amount = Amount
         };
     }
+
+    public TransactionDto ToTransactionDto()
+    {
+        string typeLabel = Type.GetType().GetField(Type.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? Type.ToString();
+        return new TransactionDto
+        {
+            Id = Id,  
+            Date = Date,
+            Type = new EnumOption{value=Type.ToString(), label=typeLabel},
+            Memo = Memo,
+            Amount = Amount,
+            Notes = Notes,
+            PurchaseAssets = PurchaseAssets.ToList()
+        };
+    }
+}
+
+public class TransactionDto
+{
+    public int Id { get; set; }
+    public required DateOnly Date { get; set; }
+    public required EnumOption Type { get; set; }
+    public required string Memo { get; set; }
+    public required decimal Amount { get; set; }
+    public string? Notes { get; set; }
+    public List<Asset> PurchaseAssets { get; set; } = [];
 }
 
 public class TransactionSummaryDto
@@ -44,6 +70,16 @@ public class TransactionCreationDto
     public required string TypeValue { get; set; }
     public required string Memo { get; set; }
     public required decimal Amount { get; set; }
+    public string? Notes { get; set; }
+    public List<int> PurchaseAssets { get; set; } = [];
+}
+
+public class TransactionEditDto
+{
+    public DateOnly? Date { get; set; }
+    public string? TypeValue { get; set; }
+    public string? Memo { get; set; }
+    public decimal? Amount { get; set; }
     public string? Notes { get; set; }
     public List<int> PurchaseAssets { get; set; } = [];
 }
