@@ -6,27 +6,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
 
 import type { EnumOption } from "@/models/EnumOption"
 
 interface EnumSelectProps {
   label: string,
+  placeholder: string,
   enumOptions: EnumOption[],
   value: string | null,
-  onValueChange: (value: string | null) => void
+  onValueChange: (value: string | null) => void,
+  error?: string
 }
 
 export function EnumSelect(props: EnumSelectProps) {
+  const items = [{value: null, label: props.placeholder}, ...props.enumOptions]
   return (
-    <Field>
+    <Field data-invalid={props.error ? true : undefined}>
       <FieldLabel>{props.label}</FieldLabel>
-      <Select value={props.value} onValueChange={props.onValueChange} items={props.enumOptions}>
-      <SelectTrigger className="w-full max-w-48">
+      <Select value={props.value} onValueChange={props.onValueChange} items={items}>
+      <SelectTrigger aria-invalid={props.error ? true : undefined} className="w-full max-w-48">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
+      <SelectContent >
+        <SelectGroup >
+          <SelectItem key={null} value={null}>
+            {props.placeholder}
+          </SelectItem>
           {props.enumOptions?.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}
@@ -35,6 +41,9 @@ export function EnumSelect(props: EnumSelectProps) {
         </SelectGroup>
       </SelectContent>
     </Select>
+        <FieldDescription className="text-destructive">
+          {props.error ?? ""}
+        </FieldDescription>
     </Field>
   )
 }

@@ -33,6 +33,7 @@ export async function recordTransaction(transaction: TransactionCreationDto) {
     })
 
     if (!response.ok) {
-        throw new Error(`Failed to record transaction (${response.status})`)
+        const text = await response.json()
+        throw text
     }
 }

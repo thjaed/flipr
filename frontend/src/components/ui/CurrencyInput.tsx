@@ -1,10 +1,10 @@
-import { Field, FieldLabel } from "@/components/ui/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { useEffect, useState } from "react";
 
 function formatCurrency(amount: number) {
@@ -16,8 +16,9 @@ function formatCurrency(amount: number) {
 }
 
 interface CurrencyInputProps {
-  value: number | null,
-  onChange: (value: number | null) => void
+  value: number | null;
+  onChange: (value: number | null) => void;
+  error?: string;
 }
 
 export function CurrencyInput(props: CurrencyInputProps) {
@@ -25,26 +26,35 @@ export function CurrencyInput(props: CurrencyInputProps) {
 
   useEffect(() => {
     if (props.value === null) {
-      setInput("")
+      setInput("");
     }
-  }, [props.value])
+  }, [props.value]);
 
   return (
-    <Field>
+    <Field data-invalid={props.error ? true : undefined}>
       <FieldLabel>Amount</FieldLabel>
       <InputGroup>
         <InputGroupInput
+          aria-invalid={props.error ? true : undefined}
           value={input}
           inputMode="decimal"
-          onChange={(e) => setInput(e.target.value.replace(/[^0-9.-]/g, ""))}
+          onChange={(e) => {
+            setInput(e.target.value.replace(/[^0-9.-]/g, ""));
+
+            if (Number.isNaN(Number(input)) || Number(input) === 0) {
+              props.onChange(null);
+            } else {
+              props.onChange(Number(input) !== 0 ? Number(input) : null);
+            }
+          }}
           onFocus={() => setInput(props.value ? String(props.value) : "")}
           onBlur={() => {
             if (Number.isNaN(Number(input)) || Number(input) === 0) {
               setInput("");
-              props.onChange(null)
+              props.onChange(null);
             } else {
               props.onChange(Number(input) !== 0 ? Number(input) : null);
-              setInput((input !== "" ? formatCurrency(Number(input)): ""));
+              setInput(input !== "" ? formatCurrency(Number(input)) : "");
             }
           }}
         />
@@ -52,6 +62,9 @@ export function CurrencyInput(props: CurrencyInputProps) {
           <InputGroupText>£ </InputGroupText>
         </InputGroupAddon>
       </InputGroup>
+      <FieldDescription className="text-destructive">
+        {props.error ?? ""}
+      </FieldDescription>
     </Field>
   );
 }

@@ -515,7 +515,7 @@ app.MapGet("/transaction-types", () =>
         EnumOption option = new EnumOption { value = value, label = label != null ? label : value };
         response.Add(option);
     }
-    
+
     return Results.Ok(response);
 });
 app.MapPost("/transactions", (TransactionCreationDto transactionDto, FliprDbContext db) =>
@@ -523,15 +523,21 @@ app.MapPost("/transactions", (TransactionCreationDto transactionDto, FliprDbCont
     // record/create a transaction
     if (transactionDto.Date > DateOnly.FromDateTime(DateTime.Today))
     {
-        return Results.BadRequest("Date cannot be in the future");
+        return Results.BadRequest(new
+        {
+            errors = new
+            {
+                date = "Date cannot be in the future"
+            }
+        });
     }
 
     Transaction transaction = new Transaction
     {
-        Date=transactionDto.Date,
-        Type=Enum.Parse<TransactionType>(transactionDto.TypeValue),
-        Memo=transactionDto.Memo,
-        Amount=transactionDto.Amount
+        Date = transactionDto.Date,
+        Type = Enum.Parse<TransactionType>(transactionDto.TypeValue),
+        Memo = transactionDto.Memo,
+        Amount = transactionDto.Amount
     };
 
     db.Transactions.Add(transaction);
