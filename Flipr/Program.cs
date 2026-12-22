@@ -583,4 +583,15 @@ app.MapPut("/transactions/{id}", (int id, TransactionEditDto transactionDto, Fli
     return Results.Ok();
 });
 
+app.MapDelete("/transactions/{id}", (int id, FliprDbContext db) =>
+{
+    Transaction? transaction = db.Transactions.Find(id);
+    if (transaction == null) return Results.NotFound();
+
+    db.Transactions.Remove(transaction);
+    db.SaveChanges();
+
+    return Results.Ok();
+});
+
 app.Run();

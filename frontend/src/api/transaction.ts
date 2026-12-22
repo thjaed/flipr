@@ -64,3 +64,13 @@ export async function updateTransaction(id: number, transaction: TransactionEdit
         throw text
     }
 }
+
+export async function deleteTransaction(id: number) {
+    const response = await fetch(`http://localhost:5023/transactions/${id}`, {
+        method: "DELETE",
+    })
+
+    if (!response.ok) {
+        throw await response.json()
+    }
+}

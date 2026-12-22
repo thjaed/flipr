@@ -82,6 +82,7 @@ export default function Transactions() {
             open={editingTransactionId !== null}
             onClose={() => setEditingTransactionId(null)}
             onTransactionEdit={() => loadTransactions()}
+            onTransactionDelete={() => loadTransactions()}
             transactonId={editingTransactionId}
           />
         </aside>

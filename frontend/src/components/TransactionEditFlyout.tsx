@@ -4,8 +4,12 @@ import {
   getTransactionTypes,
   getTransaction,
   updateTransaction,
+  deleteTransaction,
 } from "../api/transaction";
-import type { TransactionEditDto } from "../models/Transaction";
+import {
+  type TransactionDto,
+  type TransactionEditDto,
+} from "../models/Transaction";
 import { DatePicker } from "./ui/DatePicker";
 import { format } from "date-fns";
 import { CurrencyInput } from "./ui/CurrencyInput";
@@ -13,12 +17,17 @@ import { type EnumOption } from "@/models/EnumOption";
 import { EnumSelect } from "./ui/EnumSelect";
 import { InputField } from "./ui/InputField";
 import { Notes } from "./ui/Notes";
+import DeletePopup from "./DeletePopup";
+import { formatCurrency } from "@/helpers/currency";
+import { getTransactionIcon } from "@/helpers/icons";
+import clsx from "clsx";
 
 interface TransactionEditFlyoutProps {
   open: boolean;
   onClose: () => void;
   transactonId: number | null;
   onTransactionEdit: () => void;
+  onTransactionDelete: () => void;
 }
 
 type EditErrors = {
@@ -40,6 +49,17 @@ export default function TransactionEditFlyout(
   const [transactionTypes, setTransactionTypes] = useState<EnumOption[]>();
   const [typeValue, setTypeValue] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
+  const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
+
+  // just needed for delete popup transaction info
+  const [transaction, setTransaction] = useState<TransactionDto>();
+
+  function getIconElement() {
+    if (transaction) {
+      const Icon = getTransactionIcon(transaction.type.value);
+      return <Icon size={18} />;
+    }
+  }
 
   function close() {
     setErrors({});
@@ -55,6 +75,7 @@ export default function TransactionEditFlyout(
     try {
       if (props.transactonId) {
         const transaction = await getTransaction(props.transactonId);
+        setTransaction(transaction);
 
         setMemo(transaction.memo ?? "");
         setAmount(transaction.amount);
@@ -102,6 +123,23 @@ export default function TransactionEditFlyout(
       await updateTransaction(props.transactonId, transaction);
       props.onTransactionEdit();
       close();
+    } catch (e) {
+      if (e && typeof e === "object" && "errors" in e) {
+        setErrors(e.errors as EditErrors);
+      } else {
+        console.error(e);
+      }
+    }
+  }
+
+  async function handleTransactionDelete() {
+    try {
+      if (props.transactonId) {
+        await deleteTransaction(props.transactonId);
+        setIsDeletePopupOpen(false);
+        props.onTransactionDelete();
+        close();
+      }
     } catch (e) {
       if (e && typeof e === "object" && "errors" in e) {
         setErrors(e.errors as EditErrors);
@@ -174,7 +212,6 @@ export default function TransactionEditFlyout(
                 }));
               }}
             />
-            
           </span>
 
           <span className="flex items-center gap-2">
@@ -199,17 +236,58 @@ export default function TransactionEditFlyout(
             />
           </div>
         </div>
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex gap-4 justify-between">
+          <button
+            onClick={() => {
+              setIsDeletePopupOpen(true);
+            }}
+            className="bg-alert p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
+          >
+            Delete
+          </button>
           <button
             onClick={() => {
               handleTransactionEdit();
             }}
-            className="bg-green-700/80 p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
+            className="bg-primary p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
           >
             Update
           </button>
         </div>
       </div>
+      {isDeletePopupOpen && transaction && (
+        <DeletePopup
+          title="Delete Transaction"
+          buttonText="Delete Transaction"
+          onClose={() => setIsDeletePopupOpen(false)}
+          onDelete={() => {
+            handleTransactionDelete();
+          }}
+        >
+          <p>
+            Are you sure you want to delete this transaction? This action cannot
+            be reversed.
+          </p>
+          <div className="flex justify-between mx-auto w-full gap-4 p-4 rounded-lg bg-muted">
+            <div className="flex items-center justify-center gap-2">
+              {getIconElement()}
+              <p className="font-semibold whitespace-nowrap">
+                {transaction.memo}
+              </p>
+            </div>
+
+            <p className="whitespace-nowrap">{transaction.type.label}</p>
+            <p
+              className={clsx(
+                "whitespace-nowrap",
+                transaction.amount >= 0 && "text-emerald-500",
+              )}
+            >
+              {formatCurrency(transaction.amount)}
+            </p>
+          </div>
+        </DeletePopup>
+      )}
     </Flyout>
   );
 }
