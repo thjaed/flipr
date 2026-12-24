@@ -1,4 +1,5 @@
 import type { BuildSummaryDto } from "./Build"
+import type { AssetTransactionCreationDto } from "./Transaction"
 
 export interface Asset {
     id: number,
@@ -16,7 +17,8 @@ export interface Asset {
 export interface AssetCreationDto {
     name: string,
     assetTypeValue: string,
-    purchaseLink?: string
+    purchaseLink?: string,
+    newTransaction?: AssetTransactionCreationDto
 }
 
 export interface AssetUpdateDto {

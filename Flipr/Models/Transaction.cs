@@ -74,6 +74,18 @@ public class TransactionCreationDto
     public List<int> PurchaseAssets { get; set; } = [];
 }
 
+public class AssetTransactionCreationDto
+{
+    [Required]
+    public string Memo { get; set; } = "";
+    
+    [Required]
+    public DateOnly Date { get; set; }
+
+    [Required]
+    public decimal Amount { get; set; }
+}
+
 public class TransactionEditDto
 {
     public DateOnly? Date { get; set; }

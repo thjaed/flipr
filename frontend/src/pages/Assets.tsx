@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { type Asset, type AssetCreationDto } from "../models/Asset.ts";
-import { getAssets, createAsset, deleteAsset } from "../api/assets.ts";
+import { type Asset } from "../models/Asset.ts";
+import { getAssets, deleteAsset } from "../api/assets.ts";
 import { Plus, Trash, PackageQuestionMark, SquarePen } from "lucide-react";
 import { getAssetIcon } from "../helpers/icons.ts";
 import AssetCreationFlyout from "../components/AssetCreationFlyout.tsx";
@@ -125,19 +125,6 @@ export default function Assets() {
     }
   }
 
-  async function handleAssetCreation(assetName: string, typeValue: string) {
-    try {
-      const asset: AssetCreationDto = {
-        name: assetName,
-        assetTypeValue: typeValue,
-      };
-      await createAsset(asset);
-      await loadAssets();
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
   useEffect(() => {
     loadAssets();
   }, []);
@@ -221,9 +208,8 @@ export default function Assets() {
           <AssetCreationFlyout
             onClose={() => setIsCreationFlyoutOpen(false)}
             open={isCreationFlyoutOpen}
-            onAssetCreation={(assetName, type) => {
-              handleAssetCreation(assetName, type);
-              setIsCreationFlyoutOpen(false);
+            onAssetCreation={() => {
+              loadAssets();
             }}
           />
 

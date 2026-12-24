@@ -79,9 +79,13 @@ public class AssetDto
 
 public class AssetCreationDto
 {
+    [Required]
     public string Name { get; set; } = "";
+
+    [Required]
     public string AssetTypeValue { get; set; } = "";
     public string? PurchaseLink { get; set; }
+    public AssetTransactionCreationDto? newTransaction { get; set; }
 }
 
 public class AssetUpdateDto

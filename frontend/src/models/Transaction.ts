@@ -37,3 +37,9 @@ export interface TransactionEditDto {
     notes?: string,
     purchaseAssets?: number[]
 }
+
+export interface AssetTransactionCreationDto {
+    memo: string,
+    date: string,
+    amount: number
+}

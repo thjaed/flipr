@@ -4,6 +4,7 @@ using Flipr.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using System.ComponentModel.DataAnnotations;
+using Flipr.Validation;
 
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
@@ -65,6 +66,27 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
     if (assetDto.Name.Length > 100) return Results.BadRequest();
     if (assetDto.AssetTypeValue.Length > 100) return Results.BadRequest();
     if (assetDto.PurchaseLink != null && assetDto.PurchaseLink.Length > 2000) return Results.BadRequest();
+
+    if (assetDto.newTransaction != null)
+    {
+        // gets a dictionary of possible errors
+        Dictionary<string, string> validation = TransactionValidation.ValidateAssetTransaction(assetDto.newTransaction);
+        
+        if (validation.Count() > 0)
+        {
+            Results.BadRequest(validation);
+        }
+
+        Transaction transaction = new Transaction
+        {
+            Date = assetDto.newTransaction.Date,
+            Type = TransactionType.Purchase,
+            Memo = assetDto.newTransaction.Memo,
+            Amount = assetDto.newTransaction.Amount
+        };
+
+        db.Transactions.Add(transaction);
+    }
 
     // trim whitespace
     assetDto.Name = assetDto.Name.Trim();
