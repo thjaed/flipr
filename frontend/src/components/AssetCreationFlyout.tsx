@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import Flyout from "./Flyout";
 import type { EnumOption } from "../models/EnumOption";
 import { getAssetTypes } from "../api/assets";
-import { BasicCheckbox } from "./ui/BasicCheckbox";
-import type { AssetTransactionCreationDto } from "@/models/Transaction";
+import { BasicCheckbox } from "./BasicCheckbox";
+import type { EmbeddedTransactionCreationDto } from "@/models/Transaction";
 import type { AssetCreationDto } from "@/models/Asset";
 import { createAsset } from "../api/assets";
 import { InputField } from "./ui/InputField";
-import { CurrencyInput } from "./ui/CurrencyInput";
-import { DatePicker } from "./ui/DatePicker";
+import { CurrencyInput } from "./CurrencyInput";
+import { DatePicker } from "./DatePicker";
 import { format } from "date-fns";
 
 interface AssetCreationFlyoutProps {
@@ -57,7 +57,7 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
   async function handleAssetCreation() {
     try {
       if (selectedAssetTypeValue && assetInput) {
-        let transaction: AssetTransactionCreationDto | null = null;
+        let transaction: EmbeddedTransactionCreationDto | null = null;
         if (transactionEnabled) {
           if (!memo) {
             setErrors({ memo: "Memo is required." });

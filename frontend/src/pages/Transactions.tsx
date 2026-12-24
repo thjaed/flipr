@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { type TransactionSummaryDto } from "../models/Transaction";
+import { type TransactionSummary } from "../models/Transaction";
 import { getTransactions } from "../api/transaction";
 import { Landmark, Plus } from "lucide-react";
 import TransactionCreationFlyout from "../components/TransactionCreationFlyout";
-import { TransactionTable } from "@/components/ui/TransactionTable";
+import { TransactionTable } from "@/components/TransactionTable";
 import TransactionEditFlyout from "@/components/TransactionEditFlyout";
 
 export default function Transactions() {
   const [transactions, setTransactions] = useState<
-    TransactionSummaryDto[] | null
+    TransactionSummary[] | null
   >(null);
   const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<

@@ -1,6 +1,6 @@
 using Flipr.Enums;
-using System.Reflection;
 using System.ComponentModel.DataAnnotations;
+using Flipr.Helpers;
 
 namespace Flipr.Models;
 
@@ -13,33 +13,31 @@ public class Transaction
     public required decimal Amount { get; set; }
     public string? Notes { get; set; }
     public ICollection<Asset> PurchaseAssets { get; set; } = [];
-    public Sale? Sale { get; set; }
 
     public TransactionSummaryDto ToTransactionSummaryDto()
     {
-        string typeLabel = Type.GetType().GetField(Type.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? Type.ToString();
         return new TransactionSummaryDto
         {
           Id = Id,  
           Date = Date,
           Memo = Memo,
-          Type = new EnumOption{value=Type.ToString(), label=typeLabel},
+          Type = EnumHelpers.ToEnumOption(Type),
           Amount = Amount
         };
     }
 
     public TransactionDto ToTransactionDto()
     {
-        string typeLabel = Type.GetType().GetField(Type.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? Type.ToString();
+        List<AssetSummaryDto> PurchaseAssetSummaries = PurchaseAssets.Select((x) => x.ToAssetSummaryDto()).ToList();
         return new TransactionDto
         {
             Id = Id,  
             Date = Date,
-            Type = new EnumOption{value=Type.ToString(), label=typeLabel},
+            Type = EnumHelpers.ToEnumOption(Type),
             Memo = Memo,
             Amount = Amount,
             Notes = Notes,
-            PurchaseAssets = PurchaseAssets.ToList()
+            PurchaseAssets = PurchaseAssetSummaries
         };
     }
 }
@@ -52,7 +50,7 @@ public class TransactionDto
     public required string Memo { get; set; }
     public required decimal Amount { get; set; }
     public string? Notes { get; set; }
-    public List<Asset> PurchaseAssets { get; set; } = [];
+    public List<AssetSummaryDto> PurchaseAssets { get; set; } = [];
 }
 
 public class TransactionSummaryDto
@@ -66,24 +64,18 @@ public class TransactionSummaryDto
 
 public class TransactionCreationDto
 {
-    public required DateOnly Date { get; set; }
-    public required string TypeValue { get; set; }
-    public required string Memo { get; set; }
-    public required decimal Amount { get; set; }
-    public string? Notes { get; set; }
-    public List<int> PurchaseAssets { get; set; } = [];
-}
-
-public class AssetTransactionCreationDto
-{
-    [Required]
-    public string Memo { get; set; } = "";
-    
     [Required]
     public DateOnly Date { get; set; }
 
     [Required]
+    public required string TypeValue { get; set; }
+
+    [Required]
+    public required string Memo { get; set; }
+
+    [Required]
     public decimal Amount { get; set; }
+    public string? Notes { get; set; }
 }
 
 public class TransactionEditDto
@@ -93,5 +85,16 @@ public class TransactionEditDto
     public string? Memo { get; set; }
     public decimal? Amount { get; set; }
     public string? Notes { get; set; }
-    public List<int> PurchaseAssets { get; set; } = [];
+}
+
+public class EmbeddedTransactionCreationDto
+{
+    [Required]
+    public required string Memo { get; set; }
+    
+    [Required]
+    public DateOnly Date { get; set; }
+
+    [Required]
+    public decimal Amount { get; set; }
 }

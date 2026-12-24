@@ -7,16 +7,16 @@ import {
   deleteTransaction,
 } from "../api/transaction";
 import {
-  type TransactionDto,
+  type Transaction,
   type TransactionEditDto,
 } from "../models/Transaction";
-import { DatePicker } from "./ui/DatePicker";
+import { DatePicker } from "./DatePicker";
 import { format } from "date-fns";
-import { CurrencyInput } from "./ui/CurrencyInput";
+import { CurrencyInput } from "./CurrencyInput";
 import { type EnumOption } from "@/models/EnumOption";
-import { EnumSelect } from "./ui/EnumSelect";
+import { EnumSelect } from "./EnumSelect";
 import { InputField } from "./ui/InputField";
-import { Notes } from "./ui/Notes";
+import { Notes } from "./Notes";
 import DeletePopup from "./DeletePopup";
 import { formatCurrency } from "@/helpers/currency";
 import { getTransactionIcon } from "@/helpers/icons";
@@ -52,7 +52,7 @@ export default function TransactionEditFlyout(
   const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
 
   // just needed for delete popup transaction info
-  const [transaction, setTransaction] = useState<TransactionDto>();
+  const [transaction, setTransaction] = useState<Transaction>();
 
   function getIconElement() {
     if (transaction) {
@@ -118,7 +118,7 @@ export default function TransactionEditFlyout(
         date: format(date.toDateString(), "yyyy-MM-dd"),
         typeValue: typeValue,
         amount: amount,
-        notes: notes !== "" ? notes : undefined,
+        notes: notes !== "" ? notes : null,
       };
       await updateTransaction(props.transactonId, transaction);
       props.onTransactionEdit();

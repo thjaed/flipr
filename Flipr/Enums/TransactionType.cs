@@ -16,6 +16,9 @@ public enum TransactionType
     [Display(Name="Customer Refund")]
     CustomerRefund,
 
+    [Display(Name="Withdrawal")]
+    Withdrawal,
+
     [Display(Name="Other")]
     Other,
 }

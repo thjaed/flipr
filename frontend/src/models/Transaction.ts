@@ -2,17 +2,17 @@ import type { Asset } from "./Asset";
 import type { EnumOption } from "./EnumOption";
 
 
-export interface TransactionDto {
+export interface Transaction {
     id: number,
     date: string,
     type: EnumOption,
     memo: string,
     amount: number,
-    notes: string,
+    notes: string | null,
     assets: Asset[]
 }
 
-export interface TransactionSummaryDto {
+export interface TransactionSummary {
     id: number,
     date: string,
     type: EnumOption,
@@ -25,20 +25,18 @@ export interface TransactionCreationDto {
     typeValue: string,
     memo: string,
     amount: number,
-    notes?: string,
-    purchaseAssets?: number[]
+    notes: string | null
 }
 
 export interface TransactionEditDto {
-    date?: string,
-    typeValue?: string,
-    memo?: string,
-    amount?: number,
-    notes?: string,
-    purchaseAssets?: number[]
+    date: string | null,
+    typeValue: string | null,
+    memo: string | null,
+    amount: number | null,
+    notes: string | null
 }
 
-export interface AssetTransactionCreationDto {
+export interface EmbeddedTransactionCreationDto {
     memo: string,
     date: string,
     amount: number

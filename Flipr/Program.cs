@@ -2,9 +2,9 @@ using Flipr.Data;
 using Flipr.Enums;
 using Flipr.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
-using System.ComponentModel.DataAnnotations;
 using Flipr.Validation;
+using Flipr.Helpers;
+using Flipr.Errors;
 
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 var builder = WebApplication.CreateBuilder(args);
@@ -37,6 +37,7 @@ app.UseCors(MyAllowSpecificOrigins);
 
 app.MapGet("/assets", (FliprDbContext db) =>
 {
+    // TODO: make this return AssetSummaryDto
     // get all assets
     List<Asset> assets = db.Assets.OrderBy(x => x.Id).ToList();
 
@@ -67,27 +68,6 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
     if (assetDto.AssetTypeValue.Length > 100) return Results.BadRequest();
     if (assetDto.PurchaseLink != null && assetDto.PurchaseLink.Length > 2000) return Results.BadRequest();
 
-    if (assetDto.newTransaction != null)
-    {
-        // gets a dictionary of possible errors
-        Dictionary<string, string> validation = TransactionValidation.ValidateAssetTransaction(assetDto.newTransaction);
-        
-        if (validation.Count() > 0)
-        {
-            Results.BadRequest(validation);
-        }
-
-        Transaction transaction = new Transaction
-        {
-            Date = assetDto.newTransaction.Date,
-            Type = TransactionType.Purchase,
-            Memo = assetDto.newTransaction.Memo,
-            Amount = assetDto.newTransaction.Amount
-        };
-
-        db.Transactions.Add(transaction);
-    }
-
     // trim whitespace
     assetDto.Name = assetDto.Name.Trim();
     if (assetDto.PurchaseLink != null) assetDto.PurchaseLink = assetDto.PurchaseLink.Trim();
@@ -96,13 +76,15 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
 
     AssetType type = Enum.Parse<AssetType>(assetDto.AssetTypeValue);
 
+    Asset asset;
+
     if (type == AssetType.PC)
     {
         // add a build if the asset is a PC
         Build build = new Build();
         db.Builds.Add(build);
 
-        Asset asset = new Asset
+        asset = new Asset
         {
             Name = assetDto.Name,
             Type = type,
@@ -113,7 +95,7 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
     }
     else
     {
-        Asset asset = new Asset
+        asset = new Asset
         {
             Name = assetDto.Name,
             Type = type,
@@ -122,12 +104,31 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
         db.Assets.Add(asset);
     }
 
+    if (assetDto.newTransaction != null)
+    {
+        ApiError? errors = TransactionValidation.ValidateEmbeddedTransaction(assetDto.newTransaction);
+        if (errors != null) return Results.BadRequest(errors);
+
+        Transaction transaction = new Transaction
+        {
+            Date = assetDto.newTransaction.Date,
+            Type = TransactionType.Purchase,
+            Memo = assetDto.newTransaction.Memo,
+            Amount = assetDto.newTransaction.Amount,
+            PurchaseAssets = [asset]
+        };
+
+        db.Transactions.Add(transaction);
+    }
+
     db.SaveChanges();
     return Results.Ok(assetDto);
 });
 
 app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
 {
+    // TODO: fix this endpoint
+    
     // update an asset
     Asset? currentAsset = db.Assets.Find(id);
     if (currentAsset == null) return Results.NotFound();
@@ -176,8 +177,8 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
     else
     {
         // builds can only have 1 PC and changing the PC gets dangerous
+        // why are we doing this???? every pc with a build is rejected (bug)
         if (currentAsset.Type == AssetType.PC) return Results.BadRequest();
-
         // uodate asocciated build
         Build? build = db.Builds.Find(asset.BuildId);
         if (build != null)
@@ -263,12 +264,7 @@ app.MapGet("/asset-types", () =>
 
     foreach (AssetType type in Enum.GetValues<AssetType>())
     {
-        string value = type.ToString();
-        string? label = type.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
-
-        EnumOption option = new EnumOption { value = value, label = label != null ? label : value };
-
-        response.Add(option);
+        response.Add(EnumHelpers.ToEnumOption(type));
     }
 
     return Results.Ok(response);
@@ -281,12 +277,7 @@ app.MapGet("/build-statuses", () =>
 
     foreach (BuildStatus status in Enum.GetValues<BuildStatus>())
     {
-        string value = status.ToString();
-        string? label = status.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
-
-        EnumOption option = new EnumOption { value = value, label = label != null ? label : value };
-
-        response.Add(option);
+        response.Add(EnumHelpers.ToEnumOption(status));
     }
 
     return Results.Ok(response);
@@ -451,6 +442,7 @@ app.MapPut("/builds/{id}", (int id, BuildUpdateDto build, FliprDbContext db) =>
 
     return Results.Ok(currentBuild.ToBuildDto());
 });
+
 app.MapDelete("/builds/{id}", (int id, FliprDbContext db) =>
 {
     // delete a build and disassociate its assets
@@ -496,7 +488,6 @@ app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
     return Results.Ok(assets);
 });
 
-
 app.MapPost("/builds/{build_id}/assets", (int build_id, List<int> asset_ids, FliprDbContext db) =>
 {
     // assign a list of assets to a build
@@ -531,28 +522,17 @@ app.MapGet("/transaction-types", () =>
 
     foreach (TransactionType type in Enum.GetValues<TransactionType>())
     {
-        string value = type.ToString();
-        string? label = type.GetType().GetField(value)!.GetCustomAttribute<DisplayAttribute>()!.Name;
-
-        EnumOption option = new EnumOption { value = value, label = label != null ? label : value };
-        response.Add(option);
+        response.Add(EnumHelpers.ToEnumOption(type));
     }
 
     return Results.Ok(response);
 });
+
 app.MapPost("/transactions", (TransactionCreationDto transactionDto, FliprDbContext db) =>
 {
-    // record/create a transaction
-    if (transactionDto.Date > DateOnly.FromDateTime(DateTime.Today))
-    {
-        return Results.BadRequest(new
-        {
-            errors = new
-            {
-                date = "Date cannot be in the future"
-            }
-        });
-    }
+    // create a transaction
+    ApiError? errors = TransactionValidation.ValidateTransaction(transactionDto);
+    if (errors != null) return Results.BadRequest(errors);
 
     Transaction transaction = new Transaction
     {
@@ -571,8 +551,17 @@ app.MapPost("/transactions", (TransactionCreationDto transactionDto, FliprDbCont
 app.MapGet("/transactions/{id}", (int id, FliprDbContext db) =>
 {
     // get individual transaction
-    Transaction? transaction = db.Transactions.Find(id);
-    if (transaction == null) return Results.NotFound();
+
+    // inlcludes the PurchaseAssets field which is needed for the transaction DTO
+    Transaction? transaction = db.Transactions.Include(t => t.PurchaseAssets).FirstOrDefault(t => t.Id == id);
+
+    if (transaction == null) return Results.NotFound(new ApiError
+    {
+        Errors =
+        {
+            ["general"] = "Transaction not found"
+        }
+    });
 
     return Results.Ok(transaction.ToTransactionDto());
 });
@@ -581,18 +570,16 @@ app.MapPut("/transactions/{id}", (int id, TransactionEditDto transactionDto, Fli
 {
     // edit a transaction
     Transaction? transaction = db.Transactions.Find(id);
-    if (transaction == null) return Results.NotFound();
-
-    if (transactionDto.Date > DateOnly.FromDateTime(DateTime.Today))
+    if (transaction == null) return Results.NotFound(new ApiError
     {
-        return Results.BadRequest(new
+        Errors =
         {
-            errors = new
-            {
-                date = "Date cannot be in the future"
-            }
-        });
-    }
+            ["general"] = "Transaction not found"
+        }
+    });
+
+    ApiError? errors = TransactionValidation.ValidateEdit(transactionDto, transaction);
+    if (errors != null) return Results.BadRequest(errors);
 
     if (transactionDto.Date is DateOnly date) transaction.Date = date;
     if (transactionDto.TypeValue != null) transaction.Type = Enum.Parse<TransactionType>(transactionDto.TypeValue);
@@ -608,7 +595,13 @@ app.MapPut("/transactions/{id}", (int id, TransactionEditDto transactionDto, Fli
 app.MapDelete("/transactions/{id}", (int id, FliprDbContext db) =>
 {
     Transaction? transaction = db.Transactions.Find(id);
-    if (transaction == null) return Results.NotFound();
+    if (transaction == null) return Results.NotFound(new ApiError
+    {
+        Errors =
+        {
+            ["general"] = "Transaction not found"
+        }
+    });
 
     db.Transactions.Remove(transaction);
     db.SaveChanges();

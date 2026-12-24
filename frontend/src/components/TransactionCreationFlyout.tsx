@@ -2,13 +2,13 @@ import { useState, useEffect } from "react";
 import Flyout from "./Flyout";
 import { getTransactionTypes, recordTransaction } from "../api/transaction";
 import type { TransactionCreationDto } from "../models/Transaction";
-import { DatePicker } from "./ui/DatePicker";
+import { DatePicker } from "./DatePicker";
 import { format } from "date-fns";
-import { CurrencyInput } from "./ui/CurrencyInput";
+import { CurrencyInput } from "./CurrencyInput";
 import { type EnumOption } from "@/models/EnumOption";
-import { EnumSelect } from "./ui/EnumSelect";
+import { EnumSelect } from "./EnumSelect";
 import { InputField } from "./ui/InputField";
-import { Notes } from "./ui/Notes";
+import { Notes } from "./Notes";
 
 interface TransactionCreationFlyoutProps {
   open: boolean;
@@ -48,6 +48,8 @@ export default function TransactionCreationFlyout(
 
   async function handleTransactionCreation() {
     try {
+      // TODO: make the amount negative for purchases
+      
       if (!memo) {
         setErrors({ memo: "Memo is required." });
         return;
@@ -70,7 +72,7 @@ export default function TransactionCreationFlyout(
         date: format(date.toDateString(), "yyyy-MM-dd"),
         typeValue: typeValue,
         amount: amount,
-        notes: notes !== "" ? notes : undefined,
+        notes: notes !== "" ? notes : null,
       };
       await recordTransaction(transaction);
       props.onTransactionCreation();

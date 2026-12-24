@@ -2,16 +2,16 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/helpers/currency";
 import { formatDate } from "@/helpers/date";
 import { getTransactionIcon } from "@/helpers/icons";
-import type { TransactionSummaryDto } from "@/models/Transaction";
+import type { TransactionSummary } from "@/models/Transaction";
 import clsx from "clsx";
 
 interface TransactionTableProps {
-  transactions: TransactionSummaryDto[];
+  transactions: TransactionSummary[];
   onTransactionClick: (id: number) => void;
 }
 
 interface RenderTransactionProps {
-  transaction: TransactionSummaryDto;
+  transaction: TransactionSummary;
   onClick: () => void;
 }
 
