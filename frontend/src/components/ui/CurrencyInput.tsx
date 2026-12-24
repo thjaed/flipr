@@ -21,7 +21,7 @@ const parseValue = (value: string): number | null => {
 };
 
 export function CurrencyInput(props: CurrencyInputProps) {
-  const [input, setInput] = useState(`${props.value}`);
+  const [input, setInput] = useState("");
 
   useEffect(() => {
     setInput(props.value === null ? "" : String(props.value));

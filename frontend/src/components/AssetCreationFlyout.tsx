@@ -1,12 +1,15 @@
-import { memo, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Flyout from "./Flyout";
 import type { EnumOption } from "../models/EnumOption";
 import { getAssetTypes } from "../api/assets";
 import { BasicCheckbox } from "./ui/BasicCheckbox";
-import MiniTransactionCreation from "./MiniTransactionCreation";
 import type { AssetTransactionCreationDto } from "@/models/Transaction";
 import type { AssetCreationDto } from "@/models/Asset";
 import { createAsset } from "../api/assets";
+import { InputField } from "./ui/InputField";
+import { CurrencyInput } from "./ui/CurrencyInput";
+import { DatePicker } from "./ui/DatePicker";
+import { format } from "date-fns";
 
 interface AssetCreationFlyoutProps {
   open: boolean;
@@ -15,7 +18,6 @@ interface AssetCreationFlyoutProps {
 }
 
 interface CreationErrors {
-  // temp
   form?: string;
   memo?: string;
   amount?: string;
@@ -29,33 +31,68 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
     useState<string>();
 
   const [transactionEnabled, setTransactionEnabled] = useState(false);
-  const [newTransaction, setNewTransaction] =
-    useState<AssetTransactionCreationDto>();
-  const [transactionErrors, setTransactionErrors] = useState<CreationErrors>();
+  const [errors, setErrors] = useState<CreationErrors>({});
+  const [memo, setMemo] = useState("");
+  const [amount, setAmount] = useState<number | null>(null);
+  const [date, setDate] = useState<Date | undefined>(new Date());
+
+  function close() {
+    // reset state
+    setAssetInput("")
+    if (assetTypes.length > 0) {
+      // set selected type back to default
+      setSelectedAssetTypeValue(assetTypes[0].value);
+    } else {
+      setSelectedAssetTypeValue(undefined)
+    }
+    setTransactionEnabled(false);
+    setErrors({});
+    setMemo("");
+    setAmount(null);
+    setDate(new Date());
+    props.onClose();
+
+  }
 
   async function handleAssetCreation() {
     try {
       if (selectedAssetTypeValue && assetInput) {
-        const transaction: AssetTransactionCreationDto | undefined =
-          newTransaction
-            ? {
-                memo: newTransaction.memo,
-                amount: newTransaction.amount,
-                date: newTransaction.date,
-              }
-            : undefined;
+        let transaction: AssetTransactionCreationDto | null = null;
+        if (transactionEnabled) {
+          if (!memo) {
+            setErrors({ memo: "Memo is required." });
+            return;
+          }
+          if (!amount) {
+            setErrors({ amount: "Amount is required." });
+            return;
+          }
+          if (!date) {
+            setErrors({ date: "Date is required." });
+            return;
+          }
+
+          transaction = {
+            memo: memo,
+            amount: amount,
+            date: format(date.toDateString(), "yyyy-MM-dd")
+          }
+        }
         const asset: AssetCreationDto = {
           name: assetInput,
           assetTypeValue: selectedAssetTypeValue,
           newTransaction: transaction,
         };
-        console.log(JSON.stringify(asset));
+
         await createAsset(asset);
         props.onAssetCreation();
-        props.onClose();
+        close();
       }
     } catch (e) {
-      console.error(e);
+      console.error(e)
+      if (e && typeof e === "object" && "errors" in e) {
+        setErrors(e.errors as CreationErrors);
+      }
     }
   }
 
@@ -78,10 +115,17 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
     }
   }, [assetTypes]);
 
+  useEffect(() => {
+    if (transactionEnabled && assetInput.length > 0) {
+      setMemo(`Purchased ${assetInput}`)
+    } else if (transactionEnabled) {
+      setMemo("")
+    }
+  }, [assetInput, transactionEnabled])
 
   return (
     <>
-      <Flyout open={props.open} title="Add an Asset" onClose={props.onClose}>
+      <Flyout open={props.open} title="Add an Asset" onClose={close}>
         <div className="flex flex-col h-full justify-between">
           <div className="flex flex-col gap-4 mb-8">
             <span className="flex gap-3 items-center">
@@ -110,25 +154,63 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
             </span>
 
             <BasicCheckbox
+              checked={transactionEnabled}
               onCheckedChange={(checked) => {
                 setTransactionEnabled(checked);
               }}
-              label="Create a transaction for this asset"
+              label="Record a purchase for this asset"
             />
 
             {transactionEnabled && (
-              <MiniTransactionCreation
-                transaction={newTransaction!}
-                onChange={(t) => setNewTransaction(t)}
-                errors={transactionErrors!}
-              />
+              <div className="flex flex-col gap-4">
+                  <InputField
+                    value={memo}
+                    onChange={(e) => {
+                      setMemo(e.target.value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        memo: undefined,
+                      }));
+                    }}
+                    error={errors.memo}
+                    label="Memo"
+                    description="A short description of this transaction."
+                  />
+
+                <span className="flex items-start gap-4">
+                  <DatePicker
+                  error={errors.date}
+                  onChange={(value) => {
+                    setDate(value);
+                    setErrors((prev) => ({
+                      ...prev,
+                      date: undefined,
+                    }));
+                  }}
+                  value={date}
+                />
+                    <CurrencyInput
+                  error={errors.amount}
+                  value={amount}
+                  onChange={(value) => {
+                    setAmount(value);
+                    setErrors((prev) => ({
+                      ...prev,
+                      amount: undefined,
+                    }));
+                  }}
+                />
+
+                
+                </span>
+                
+              </div>
             )}
           </div>
           <div className="mt-auto flex justify-end">
             <button
               onClick={() => {
                 handleAssetCreation();
-                props.onAssetCreation();
               }}
               className="bg-green-700/80 p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
             >

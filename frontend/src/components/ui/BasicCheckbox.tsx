@@ -4,6 +4,7 @@ import { useId } from "react"
 
 interface BasicCheckboxProps {
   label: string,
+  checked: boolean,
   onCheckedChange: (checked: boolean) => void,
 }
 export function BasicCheckbox(props: BasicCheckboxProps) {
@@ -12,7 +13,7 @@ export function BasicCheckbox(props: BasicCheckboxProps) {
   return (
     <FieldGroup>
       <Field orientation="horizontal">
-        <Checkbox id={id} name={props.label} onCheckedChange={props.onCheckedChange} />
+        <Checkbox id={id} name={props.label} onCheckedChange={props.onCheckedChange} checked={props.checked} />
         <FieldLabel className="text-sm" htmlFor={id}>
           {props.label}
         </FieldLabel>

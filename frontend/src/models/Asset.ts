@@ -18,7 +18,7 @@ export interface AssetCreationDto {
     name: string,
     assetTypeValue: string,
     purchaseLink?: string,
-    newTransaction?: AssetTransactionCreationDto
+    newTransaction?: AssetTransactionCreationDto | null
 }
 
 export interface AssetUpdateDto {
