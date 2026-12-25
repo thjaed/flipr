@@ -17,11 +17,8 @@ import { type EnumOption } from "@/models/EnumOption";
 import { EnumSelect } from "./EnumSelect";
 import { InputField } from "./ui/InputField";
 import { Notes } from "./Notes";
-import DeletePopup from "./DeletePopup";
-import { formatCurrency } from "@/helpers/currency";
-import { getTransactionIcon } from "@/helpers/icons";
-import clsx from "clsx";
 import { Button } from "@/components/ui/button";
+import { TransactionDeletePopup } from "./TransactionDeletePopup";
 
 interface TransactionEditFlyoutProps {
   open: boolean;
@@ -50,17 +47,9 @@ export default function TransactionEditFlyout(
   const [transactionTypes, setTransactionTypes] = useState<EnumOption[]>();
   const [typeValue, setTypeValue] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
-  const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
 
   // just needed for delete popup transaction info
   const [transaction, setTransaction] = useState<Transaction>();
-
-  function getIconElement() {
-    if (transaction) {
-      const Icon = getTransactionIcon(transaction.type.value);
-      return <Icon size={18} />;
-    }
-  }
 
   function close() {
     setErrors({});
@@ -79,7 +68,7 @@ export default function TransactionEditFlyout(
         setTransaction(transaction);
 
         setMemo(transaction.memo ?? "");
-        setAmount(transaction.amount);
+        setAmount(Math.abs(transaction.amount));
         setDate(new Date(transaction.date));
         setTypeValue(transaction.type.value);
         setNotes(transaction.notes ?? "");
@@ -114,11 +103,19 @@ export default function TransactionEditFlyout(
         return;
       }
 
+      let transactionAmount;
+      if (["Purchase", "Customer Refund", "Withdrawal"].includes(typeValue)) {
+        // make the value negative for costs
+        transactionAmount = amount * -1;
+      } else {
+        transactionAmount = amount;
+      }
+
       const transaction: TransactionEditDto = {
         memo: memo,
         date: format(date.toDateString(), "yyyy-MM-dd"),
         typeValue: typeValue,
-        amount: amount,
+        amount: transactionAmount,
         notes: notes !== "" ? notes : null,
       };
       await updateTransaction(props.transactonId, transaction);
@@ -137,7 +134,6 @@ export default function TransactionEditFlyout(
     try {
       if (props.transactonId) {
         await deleteTransaction(props.transactonId);
-        setIsDeletePopupOpen(false);
         props.onTransactionDelete();
         close();
       }
@@ -232,15 +228,10 @@ export default function TransactionEditFlyout(
             />
         </div>
         <div className="mt-4 flex gap-4 justify-between">
-          <Button
-            onClick={() => {
-              setIsDeletePopupOpen(true);
-            }}
-            className="py-5 px-4"
-            variant="destructive"
-          >
-            Delete
-          </Button>
+          <TransactionDeletePopup  onDelete={() => {
+            handleTransactionDelete()
+          }} transaction={transaction} />
+          
           <Button
             onClick={() => {
               handleTransactionEdit();
@@ -251,39 +242,6 @@ export default function TransactionEditFlyout(
           </Button>
         </div>
       </div>
-      {isDeletePopupOpen && transaction && (
-        <DeletePopup
-          title="Delete Transaction"
-          buttonText="Delete Transaction"
-          onClose={() => setIsDeletePopupOpen(false)}
-          onDelete={() => {
-            handleTransactionDelete();
-          }}
-        >
-          <p>
-            Are you sure you want to delete this transaction? This action cannot
-            be reversed.
-          </p>
-          <div className="flex justify-between mx-auto w-full gap-4 p-4 rounded-lg bg-muted">
-            <div className="flex items-center justify-center gap-2">
-              {getIconElement()}
-              <p className="font-semibold whitespace-nowrap">
-                {transaction.memo}
-              </p>
-            </div>
-
-            <p className="whitespace-nowrap">{transaction.type.label}</p>
-            <p
-              className={clsx(
-                "whitespace-nowrap",
-                transaction.amount >= 0 && "text-emerald-500",
-              )}
-            >
-              {formatCurrency(transaction.amount)}
-            </p>
-          </div>
-        </DeletePopup>
-      )}
     </Flyout>
   );
 }

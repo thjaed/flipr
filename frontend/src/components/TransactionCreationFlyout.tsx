@@ -67,7 +67,7 @@ export default function TransactionCreationFlyout(
       }
 
       let transactionAmount;
-      if (typeValue in ["Purchase", "Customer Refund", "Withdrawal"]) {
+      if (["Purchase", "Customer Refund", "Withdrawal"].includes(typeValue)) {
         // make the value negative for costs
         transactionAmount = amount * -1;
       } else {

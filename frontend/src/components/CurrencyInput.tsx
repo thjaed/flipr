@@ -5,7 +5,7 @@ import {
   InputGroupText,
 } from "@/components/ui/input-group";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { formatCurrencyDecimal } from "@/helpers/currency";
 
 interface CurrencyInputProps {
@@ -21,11 +21,7 @@ const parseValue = (value: string): number | null => {
 };
 
 export function CurrencyInput(props: CurrencyInputProps) {
-  const [input, setInput] = useState("");
-
-  useEffect(() => {
-    setInput(props.value === null ? "" : String(props.value));
-  }, [props.value]);
+  const [input, setInput] = useState(props.value === null ? "" : formatCurrencyDecimal(props.value));
 
   return (
     <Field data-invalid={props.error ? true : undefined}>
