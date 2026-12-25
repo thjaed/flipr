@@ -9,6 +9,7 @@ import { type EnumOption } from "@/models/EnumOption";
 import { EnumSelect } from "./EnumSelect";
 import { InputField } from "./ui/InputField";
 import { Notes } from "./Notes";
+import { Button } from "@/components/ui/button";
 
 interface TransactionCreationFlyoutProps {
   open: boolean;
@@ -16,8 +17,8 @@ interface TransactionCreationFlyoutProps {
   onTransactionCreation: () => void;
 }
 
-type CreationErrors = {
-  form?: string;
+type TransactionCreationErrors = {
+  general?: string;
   memo?: string;
   amount?: string;
   date?: string;
@@ -28,7 +29,7 @@ type CreationErrors = {
 export default function TransactionCreationFlyout(
   props: TransactionCreationFlyoutProps,
 ) {
-  const [errors, setErrors] = useState<CreationErrors>({});
+  const [errors, setErrors] = useState<TransactionCreationErrors>({});
   const [memo, setMemo] = useState("");
   const [amount, setAmount] = useState<number | null>(null);
   const [date, setDate] = useState<Date>();
@@ -48,8 +49,6 @@ export default function TransactionCreationFlyout(
 
   async function handleTransactionCreation() {
     try {
-      // TODO: make the amount negative for purchases
-      
       if (!memo) {
         setErrors({ memo: "Memo is required." });
         return;
@@ -67,11 +66,19 @@ export default function TransactionCreationFlyout(
         return;
       }
 
+      let transactionAmount;
+      if (typeValue in ["Purchase", "Customer Refund", "Withdrawal"]) {
+        // make the value negative for costs
+        transactionAmount = amount * -1;
+      } else {
+        transactionAmount = amount;
+      }
+
       const transaction: TransactionCreationDto = {
         memo: memo,
         date: format(date.toDateString(), "yyyy-MM-dd"),
         typeValue: typeValue,
-        amount: amount,
+        amount: transactionAmount,
         notes: notes !== "" ? notes : null,
       };
       await recordTransaction(transaction);
@@ -79,7 +86,7 @@ export default function TransactionCreationFlyout(
       close();
     } catch (e) {
       if (e && typeof e === "object" && "errors" in e) {
-        setErrors(e.errors as CreationErrors);
+        setErrors(e.errors as TransactionCreationErrors);
       }
     }
   }
@@ -100,21 +107,19 @@ export default function TransactionCreationFlyout(
     <Flyout open={props.open} onClose={close} title="Record a Transaction">
       <div className="flex flex-col h-full justify-between">
         <div className="flex flex-col gap-4 min-h-0 overflow-y-auto">
-          <span className="flex items-center gap-2">
-            <InputField
-              value={memo}
-              onChange={(e) => {
-                setMemo(e.target.value);
-                setErrors((prev) => ({
-                  ...prev,
-                  memo: undefined,
-                }));
-              }}
-              error={errors.memo}
-              label="Memo"
-              description="A short description of this transaction."
-            />
-          </span>
+          <InputField
+            value={memo}
+            onChange={(e) => {
+              setMemo(e.target.value);
+              setErrors((prev) => ({
+                ...prev,
+                memo: undefined,
+              }));
+            }}
+            error={errors.memo}
+            label="Memo"
+            description="A short description of this transaction."
+          />
 
           <span className="flex items-start">
             <EnumSelect
@@ -144,37 +149,33 @@ export default function TransactionCreationFlyout(
             />
           </span>
 
-          <span className="flex items-center gap-2">
-            <DatePicker
-              error={errors.date}
-              onChange={(value) => {
-                setDate(value);
-                setErrors((prev) => ({
-                  ...prev,
-                  date: undefined,
-                }));
-              }}
-              value={date}
-            />
-          </span>
+          <DatePicker
+            error={errors.date}
+            onChange={(value) => {
+              setDate(value);
+              setErrors((prev) => ({
+                ...prev,
+                date: undefined,
+              }));
+            }}
+            value={date}
+          />
 
-          <div>
-            <Notes
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Type your notes for this transaction here."
-            />
-          </div>
+          <Notes
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Type your notes for this transaction here."
+          />
         </div>
         <div className="mt-4 flex justify-end">
-          <button
+          <Button
+            className="py-5 px-4"
             onClick={() => {
               handleTransactionCreation();
             }}
-            className="bg-green-700/80 p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
           >
             Record
-          </button>
+          </Button>
         </div>
       </div>
     </Flyout>

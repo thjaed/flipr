@@ -5,11 +5,12 @@ import { Landmark, Plus } from "lucide-react";
 import TransactionCreationFlyout from "../components/TransactionCreationFlyout";
 import { TransactionTable } from "@/components/TransactionTable";
 import TransactionEditFlyout from "@/components/TransactionEditFlyout";
+import { Button } from "@/components/ui/button.tsx";
 
 export default function Transactions() {
-  const [transactions, setTransactions] = useState<
-    TransactionSummary[] | null
-  >(null);
+  const [transactions, setTransactions] = useState<TransactionSummary[] | null>(
+    null,
+  );
   const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<
     number | null
@@ -33,18 +34,19 @@ export default function Transactions() {
         <main className="flex-1 mx-auto px-10 mt-10 max-w-5xl">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold">Your Transactions</h1>
-            <button
-              className="bg-primary p-2 hover:cursor-pointer border border-transparent hover:border-white"
+            <Button
+              size="lg"
+              className="px-4 py-5 text-md"
               onClick={() => {
                 setEditingTransactionId(null);
                 setIsCreationFlyoutOpen(true);
               }}
             >
-              <span className="flex gap-1 px-1 items-center">
-                <Plus size={22} />
-                Record Transaction
+              <span className="flex gap-1 items-center">
+                <Plus className="size-5" />
+                <p>Record Transaction</p>
               </span>
-            </button>
+            </Button>
           </div>
 
           {transactions && transactions.length > 0 ? (

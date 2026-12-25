@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface FlyoutProps {
   title: string;
@@ -13,22 +14,24 @@ export default function Flyout(props: FlyoutProps) {
     <>
       <div
         className={clsx(
-          "w-0 overflow-hidden transition-[width] border-l border-neutral-900 bg-neutral-950 flex flex-col",
+          "w-0 overflow-hidden transition-[width] border-l border-sidebar-border bg-sidebar flex flex-col",
           props.open && "w-120 h-screen",
           !props.open && "border-none h-0",
         )}
       >
-        <div className="w-120 p-4 flex h-full flex-col gap-4">
-          <div className="relative flex items-center justify-center">
-            <p className="font-bold">{props.title}</p>
-            <button
+        <div className="w-120 flex h-full flex-col gap-4">
+          <div className="relative flex px-3 pt-3 items-center justify-center">
+            <p className="font-bold text-md">{props.title}</p>
+            <Button
               onClick={props.onClose}
-              className="absolute right-0 transition-colors hover:cursor-pointer hover:bg-neutral-800 rounded-md"
+              size="icon-lg"
+              variant={"ghost"}
+              className="absolute right-2"
             >
-              <X size={32} strokeWidth={1.5} />
-            </button>
+              <X className="size-5" strokeWidth={1.5} />
+            </Button>
           </div>
-          <div className="h-full min-h-0">{props.children}</div>
+          <div className="h-full px-4 pb-4 min-h-0">{props.children}</div>
         </div>
       </div>
     </>

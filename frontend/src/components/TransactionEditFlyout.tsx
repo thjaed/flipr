@@ -21,6 +21,7 @@ import DeletePopup from "./DeletePopup";
 import { formatCurrency } from "@/helpers/currency";
 import { getTransactionIcon } from "@/helpers/icons";
 import clsx from "clsx";
+import { Button } from "@/components/ui/button";
 
 interface TransactionEditFlyoutProps {
   open: boolean;
@@ -30,8 +31,8 @@ interface TransactionEditFlyoutProps {
   onTransactionDelete: () => void;
 }
 
-type EditErrors = {
-  form?: string;
+type TransactionEditErrors = {
+  general?: string;
   memo?: string;
   amount?: string;
   date?: string;
@@ -42,7 +43,7 @@ type EditErrors = {
 export default function TransactionEditFlyout(
   props: TransactionEditFlyoutProps,
 ) {
-  const [errors, setErrors] = useState<EditErrors>({});
+  const [errors, setErrors] = useState<TransactionEditErrors>({});
   const [memo, setMemo] = useState("");
   const [amount, setAmount] = useState<number | null>(null);
   const [date, setDate] = useState<Date>();
@@ -85,7 +86,7 @@ export default function TransactionEditFlyout(
       }
     } catch (e) {
       if (e && typeof e === "object" && "errors" in e) {
-        setErrors(e.errors as EditErrors);
+        setErrors(e.errors as TransactionEditErrors);
       }
     }
   }
@@ -125,7 +126,7 @@ export default function TransactionEditFlyout(
       close();
     } catch (e) {
       if (e && typeof e === "object" && "errors" in e) {
-        setErrors(e.errors as EditErrors);
+        setErrors(e.errors as TransactionEditErrors);
       } else {
         console.error(e);
       }
@@ -142,7 +143,7 @@ export default function TransactionEditFlyout(
       }
     } catch (e) {
       if (e && typeof e === "object" && "errors" in e) {
-        setErrors(e.errors as EditErrors);
+        setErrors(e.errors as TransactionEditErrors);
       } else {
         console.error(e);
       }
@@ -169,7 +170,6 @@ export default function TransactionEditFlyout(
     <Flyout open={props.open} onClose={close} title="Edit a Transaction">
       <div className="flex flex-col h-full justify-between">
         <div className="flex flex-col gap-4 min-h-0 overflow-y-auto">
-          <span className="flex items-center gap-2">
             <InputField
               value={memo}
               onChange={(e) => {
@@ -183,7 +183,6 @@ export default function TransactionEditFlyout(
               label="Memo"
               description="A short description of this transaction."
             />
-          </span>
 
           <span className="flex items-start">
             <EnumSelect
@@ -214,7 +213,6 @@ export default function TransactionEditFlyout(
             />
           </span>
 
-          <span className="flex items-center gap-2">
             <DatePicker
               error={errors.date}
               onChange={(value) => {
@@ -226,33 +224,31 @@ export default function TransactionEditFlyout(
               }}
               value={date}
             />
-          </span>
 
-          <div>
             <Notes
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Type your notes for this transaction here."
             />
-          </div>
         </div>
         <div className="mt-4 flex gap-4 justify-between">
-          <button
+          <Button
             onClick={() => {
               setIsDeletePopupOpen(true);
             }}
-            className="bg-alert p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
+            className="py-5 px-4"
+            variant="destructive"
           >
             Delete
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => {
               handleTransactionEdit();
             }}
-            className="bg-primary p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
+            className="py-5 px-4"
           >
             Update
-          </button>
+          </Button>
         </div>
       </div>
       {isDeletePopupOpen && transaction && (
