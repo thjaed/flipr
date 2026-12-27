@@ -1,5 +1,6 @@
 import type { AssetCreationDto } from "./Asset"
 import type { EnumOption } from "./EnumOption"
+import type { EmbeddedTransactionCreationDto } from "./Transaction"
 
 export interface Build {
     id: number,
@@ -18,6 +19,7 @@ export interface BuildCreationDto {
     newPC?: AssetCreationDto,
     newAssets: AssetCreationDto[]
     assetIds: number[]
+    newTransaction: EmbeddedTransactionCreationDto | null
 }
 
 export interface BuildUpdateDto {

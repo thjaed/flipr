@@ -1,7 +1,6 @@
 using Flipr.Enums;
 using System.Reflection;
 using System.ComponentModel.DataAnnotations;
-using Flipr.Data;
 
 namespace Flipr.Models;
 
@@ -47,6 +46,7 @@ public class BuildCreationDto
     public AssetCreationDto? newPC { get; set; }
     public List<AssetCreationDto> NewAssets { get; set; } = [];
     public List<int> AssetIds { get; set; } = [];
+    public EmbeddedTransactionCreationDto? newTransaction { get; set; }
 }
 
 public class BuildUpdateDto

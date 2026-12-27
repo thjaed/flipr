@@ -6,6 +6,12 @@ import { getAssetTypes } from "../api/assets";
 import type { BuildCreationDto } from "../models/Build";
 import Flyout from "./Flyout";
 import { Plus, Trash } from "lucide-react";
+import { InputField } from "./ui/InputField";
+import { DatePicker } from "./DatePicker";
+import { CurrencyInput } from "./CurrencyInput";
+import { BasicCheckbox } from "./BasicCheckbox";
+import { type EmbeddedTransactionCreationDto } from "@/models/Transaction";
+import { format } from "date-fns";
 
 interface BuildCreationFlyoutProps {
   open: boolean;
@@ -14,18 +20,31 @@ interface BuildCreationFlyoutProps {
   assets: Asset[];
 }
 
-interface MiniAssetCreationDto {
+interface EmbeddedAssetCreationDto {
   name: string;
   assetTypeValue: string;
   tempId: number;
+}
+
+interface CreationErrors {
+  general?: string;
+  memo?: string;
+  amount?: string;
+  date?: string;
 }
 
 export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
   const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
   const [pcNameInput, setPcNameInput] = useState<string>("");
   const [assetTypes, setAssetTypes] = useState<EnumOption[]>([]);
-  const [newAssets, setNewAssets] = useState<MiniAssetCreationDto[]>([]);
+  const [newAssets, setNewAssets] = useState<EmbeddedAssetCreationDto[]>([]);
   const nextTempId = useRef(0);
+
+  const [transactionEnabled, setTransactionEnabled] = useState(false);
+  const [errors, setErrors] = useState<CreationErrors>({});
+  const [memo, setMemo] = useState("");
+  const [amount, setAmount] = useState<number | null>(null);
+  const [date, setDate] = useState<Date | undefined>(new Date());
 
   function close() {
     setSelectedAssetIds([]);
@@ -50,16 +69,40 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
         };
         assetDtos.push(dto);
       }
+      let transaction: EmbeddedTransactionCreationDto | null = null;
+      if (transactionEnabled) {
+        if (!memo) {
+          setErrors({ memo: "Memo is required." });
+          return;
+        }
+        if (!amount) {
+          setErrors({ amount: "Amount is required." });
+          return;
+        }
+        if (!date) {
+          setErrors({ date: "Date is required." });
+          return;
+        }
+
+        transaction = {
+          memo: memo,
+          amount: Math.abs(amount) * -1,
+          date: format(date.toDateString(), "yyyy-MM-dd"),
+        };
+      }
       const build: BuildCreationDto = {
         newPC: newPC,
         assetIds: selectedAssetIds,
         newAssets: assetDtos,
+        newTransaction: transaction,
       };
       await createBuild(build);
       props.onBuildCreation();
       close();
     } catch (e) {
-      console.error(e);
+      if (e && typeof e === "object" && "errors" in e) {
+        setErrors(e.errors as CreationErrors);
+      }
     }
   }
 
@@ -77,10 +120,18 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
     loadAssetTypes();
   }, []);
 
+  useEffect(() => {
+    if (transactionEnabled && pcNameInput.length > 0) {
+      setMemo(`Purchased ${pcNameInput}`);
+    } else if (transactionEnabled) {
+      setMemo("");
+    }
+  }, [pcNameInput, transactionEnabled]);
+
   return (
     <Flyout open={props.open} title="Create a Build" onClose={close}>
       <div className="flex flex-col h-full justify-between">
-        <div className="flex flex-col gap-4 min-h-0 overflow-y-auto">
+        <div className="flex flex-col gap-4 h-full min-h-0 overflow-y-auto">
           <span className="flex items-center gap-2">
             <label className="font-bold">PC Name</label>
             <input
@@ -147,14 +198,16 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
                 ))}
               </>
             ) : (
-              <p className="text-neutral-300">There are no included components added. Add one below!</p>
+              <p className="text-neutral-300">
+                There are no included components added. Add one below!
+              </p>
             )}
 
             <div className="flex justify-end pt-4">
               <button
                 className="bg-green-700/80 p-1 hover:cursor-pointer border border-transparent hover:border-white"
                 onClick={() => {
-                  const newAsset: MiniAssetCreationDto = {
+                  const newAsset: EmbeddedAssetCreationDto = {
                     name: "",
                     assetTypeValue: "CPU",
                     tempId: nextTempId.current,
@@ -170,6 +223,57 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
               </button>
             </div>
           </div>
+
+          <BasicCheckbox
+            checked={transactionEnabled}
+            onCheckedChange={(checked) => {
+              setTransactionEnabled(checked);
+            }}
+            label="Record a purchase for this build"
+          />
+
+          {transactionEnabled && (
+            <div className="flex flex-col gap-4">
+              <InputField
+                value={memo}
+                onChange={(e) => {
+                  setMemo(e.target.value);
+                  setErrors((prev) => ({
+                    ...prev,
+                    memo: undefined,
+                  }));
+                }}
+                error={errors.memo}
+                label="Memo"
+                description="A short description of this transaction."
+              />
+
+              <span className="flex items-start gap-4">
+                <DatePicker
+                  error={errors.date}
+                  onChange={(value) => {
+                    setDate(value);
+                    setErrors((prev) => ({
+                      ...prev,
+                      date: undefined,
+                    }));
+                  }}
+                  value={date}
+                />
+                <CurrencyInput
+                  error={errors.amount}
+                  value={amount}
+                  onChange={(value) => {
+                    setAmount(value);
+                    setErrors((prev) => ({
+                      ...prev,
+                      amount: undefined,
+                    }));
+                  }}
+                />
+              </span>
+            </div>
+          )}
         </div>
         <div className="mt-4 flex justify-end">
           <button

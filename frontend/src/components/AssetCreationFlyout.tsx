@@ -74,7 +74,7 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
 
           transaction = {
             memo: memo,
-            amount: amount,
+            amount: Math.abs(amount) * -1,
             date: format(date.toDateString(), "yyyy-MM-dd")
           }
         }
@@ -89,7 +89,6 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
         close();
       }
     } catch (e) {
-      console.error(e)
       if (e && typeof e === "object" && "errors" in e) {
         setErrors(e.errors as CreationErrors);
       }

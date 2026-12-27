@@ -25,7 +25,8 @@ export async function createAsset(asset: AssetCreationDto) {
         const asset = await response.json() as Asset;
         return asset;
     } else {
-        throw new Error(`Failed to create asset (${response.status})`)
+        const text = await response.json()
+        throw text
     }
 }
 

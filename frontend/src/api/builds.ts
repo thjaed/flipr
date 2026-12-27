@@ -23,7 +23,8 @@ export async function createBuild(build: BuildCreationDto) {
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to create build (${response.status})`)
+      const text = await response.json()
+      throw text
     }
   }
 

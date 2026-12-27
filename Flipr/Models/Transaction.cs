@@ -65,7 +65,7 @@ public class TransactionSummaryDto
 public class TransactionCreationDto
 {
     [Required]
-    public DateOnly Date { get; set; }
+    public required DateOnly Date { get; set; }
 
     [Required]
     public required string TypeValue { get; set; }
@@ -74,7 +74,7 @@ public class TransactionCreationDto
     public required string Memo { get; set; }
 
     [Required]
-    public decimal Amount { get; set; }
+    public required decimal Amount { get; set; }
     public string? Notes { get; set; }
 }
 

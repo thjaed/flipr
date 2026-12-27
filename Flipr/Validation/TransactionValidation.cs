@@ -2,7 +2,7 @@
 using Flipr.Enums;
 using Flipr.Errors;
 using Flipr.Models;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Flipr.Helpers;
 
 namespace Flipr.Validation;
 
@@ -102,26 +102,16 @@ public static class TransactionValidation
 
     }
 
-    public static ApiError? ValidateEmbeddedTransaction(EmbeddedTransactionCreationDto dto)
+    public static ApiError? ValidateEmbeddedTransaction(EmbeddedTransactionCreationDto dto, TransactionType type)
     {
-        Dictionary<string, string> errors = [];
-
-        if (dto.Memo.Trim() == "")
-            errors["memo"] = "Memo is required";
-
-        if (dto.Memo.Length > 100)
-            errors["memo"] = "Memo must be less than 100 chars";
-
-        if (dto.Amount <= 0)
-            errors["amount"] = "Amount must be greater than 0.00";
-
-        if (dto.Date > DateOnly.FromDateTime(DateTime.Today))
-            errors["date"] = "Date cannot be in the future";
-
-        if (errors.Count > 0)
+        TransactionCreationDto transactionDto = new TransactionCreationDto
         {
-            return new ApiError { Errors = errors };
-        }
-        else return null;
+            Memo=dto.Memo,
+            TypeValue=EnumHelpers.ToEnumOption(type).value,
+            Date=dto.Date,
+            Amount=dto.Amount
+        };
+        return TransactionValidation.ValidateTransaction(transactionDto);
+        
     }
 }

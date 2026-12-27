@@ -106,7 +106,7 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
 
     if (assetDto.newTransaction != null)
     {
-        ApiError? errors = TransactionValidation.ValidateEmbeddedTransaction(assetDto.newTransaction);
+        ApiError? errors = TransactionValidation.ValidateEmbeddedTransaction(assetDto.newTransaction, TransactionType.Purchase);
         if (errors != null) return Results.BadRequest(errors);
 
         Transaction transaction = new Transaction
@@ -365,11 +365,13 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
         }
     }
 
-    List<AssetCreationDto> NewAssets = buildDto.NewAssets;
+    List<AssetCreationDto> NewAssetsDtos = buildDto.NewAssets;
+    List<Asset> NewAssets = [];
+
     if (NewAssets.Count() > 0)
     {
         // create new assets and assign them to this build
-        foreach (AssetCreationDto newAsset in NewAssets)
+        foreach (AssetCreationDto newAsset in NewAssetsDtos)
         {
             // create an asset
             if (newAsset.Name == null || newAsset.AssetTypeValue == null) return Results.BadRequest();
@@ -399,6 +401,24 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
             };
             db.Assets.Add(asset);
         }
+    }
+
+    if (buildDto.newTransaction != null)
+    {
+        // create a new transaction
+        ApiError? errors = TransactionValidation.ValidateEmbeddedTransaction(buildDto.newTransaction, TransactionType.Purchase);
+        if (errors != null) return Results.BadRequest(errors);
+
+        Transaction transaction = new Transaction
+        {
+            Date = buildDto.newTransaction.Date,
+            Type = TransactionType.Purchase,
+            Memo = buildDto.newTransaction.Memo,
+            Amount = buildDto.newTransaction.Amount,
+            PurchaseAssets = NewAssets.Append(pc).ToList() // assets for the build + PC asset
+        };
+
+        db.Transactions.Add(transaction);
     }
 
     db.SaveChanges();
@@ -594,6 +614,7 @@ app.MapPut("/transactions/{id}", (int id, TransactionEditDto transactionDto, Fli
 
 app.MapDelete("/transactions/{id}", (int id, FliprDbContext db) =>
 {
+    // TODO: make this remove associated transaction relationships with assets
     Transaction? transaction = db.Transactions.Find(id);
     if (transaction == null) return Results.NotFound(new ApiError
     {
