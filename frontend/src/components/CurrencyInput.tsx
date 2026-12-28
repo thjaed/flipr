@@ -5,7 +5,7 @@ import {
   InputGroupText,
 } from "@/components/ui/input-group";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatCurrencyDecimal } from "@/helpers/currency";
 
 interface CurrencyInputProps {
@@ -22,6 +22,16 @@ const parseValue = (value: string): number | null => {
 
 export function CurrencyInput(props: CurrencyInputProps) {
   const [input, setInput] = useState(props.value === null ? "" : formatCurrencyDecimal(props.value));
+  const [focussed, setFocussed] = useState(false);
+
+  useEffect(() => {
+    if (!focussed) {
+      setInput(props.value === null ? "" : formatCurrencyDecimal(props.value));
+    } else {
+      setInput(props.value === null ? "" : String(props.value));
+    }
+      
+  }, [props.value]);
 
   return (
     <Field data-invalid={props.error ? true : undefined}>
@@ -38,12 +48,16 @@ export function CurrencyInput(props: CurrencyInputProps) {
             props.onChange(parseValue(value));
           }}
           onBlur={() => {
+            setFocussed(false)
             const value = parseValue(input);
 
             setInput(value === null ? "" : formatCurrencyDecimal(value));
             props.onChange(value);
           }}
-          onFocus={() => setInput(props.value ? String(props.value) : "")}
+          onFocus={() => {
+            setFocussed(true)
+            setInput(props.value ? String(props.value) : "")
+          }}
         />
         <InputGroupAddon>
           <InputGroupText>£ </InputGroupText>

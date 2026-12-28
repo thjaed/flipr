@@ -19,6 +19,11 @@ import { InputField } from "./ui/InputField";
 import { Notes } from "./Notes";
 import { Button } from "@/components/ui/button";
 import { TransactionDeletePopup } from "./TransactionDeletePopup";
+import { formatCurrency } from "@/helpers/currency";
+import { formatDateFull } from "@/helpers/date";
+import { getTransactionIcon } from "@/helpers/icons";
+import { SquarePen, Undo2 } from "lucide-react";
+import { getOptionLabel } from "@/helpers/enums";
 
 interface TransactionEditFlyoutProps {
   open: boolean;
@@ -37,6 +42,14 @@ type TransactionEditErrors = {
   note?: string;
 };
 
+function getTransactionAmount(amount: number, typeValue: string) {
+  if (["Purchase", "CustomerRefund", "Withdrawal"].includes(typeValue)) {
+    return Math.abs(amount) * -1;
+  }
+
+  return Math.abs(amount);
+}
+
 export default function TransactionEditFlyout(
   props: TransactionEditFlyoutProps,
 ) {
@@ -47,9 +60,8 @@ export default function TransactionEditFlyout(
   const [transactionTypes, setTransactionTypes] = useState<EnumOption[]>();
   const [typeValue, setTypeValue] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
-
-  // just needed for delete popup transaction info
   const [transaction, setTransaction] = useState<Transaction>();
+  const [editing, setEditing] = useState(false);
 
   function close() {
     setErrors({});
@@ -58,6 +70,8 @@ export default function TransactionEditFlyout(
     setDate(undefined);
     setTypeValue(null);
     setNotes("");
+    setTransaction(undefined);
+    setEditing(false);
     props.onClose();
   }
 
@@ -103,19 +117,11 @@ export default function TransactionEditFlyout(
         return;
       }
 
-      let transactionAmount;
-      if (["Purchase", "Customer Refund", "Withdrawal"].includes(typeValue)) {
-        // make the value negative for costs
-        transactionAmount = amount * -1;
-      } else {
-        transactionAmount = amount;
-      }
-
       const transaction: TransactionEditDto = {
         memo: memo,
         date: format(date.toDateString(), "yyyy-MM-dd"),
         typeValue: typeValue,
-        amount: transactionAmount,
+        amount: getTransactionAmount(amount, typeValue),
         notes: notes !== "" ? notes : null,
       };
       await updateTransaction(props.transactonId, transaction);
@@ -162,83 +168,149 @@ export default function TransactionEditFlyout(
     loadTransaction();
   }, [props.transactonId]);
 
+  const Icon = getTransactionIcon(transaction?.type.value!);
+
   return (
-    <Flyout open={props.open} onClose={close} title="Edit a Transaction">
+    <Flyout open={props.open} onClose={close} title="Transaction Details">
       <div className="flex flex-col h-full justify-between">
         <div className="flex flex-col gap-4 min-h-0 overflow-y-auto">
-            <InputField
-              value={memo}
-              onChange={(e) => {
-                setMemo(e.target.value);
-                setErrors((prev) => ({
-                  ...prev,
-                  memo: undefined,
-                }));
-              }}
-              error={errors.memo}
-              label="Memo"
-              description="A short description of this transaction."
-            />
+          {!editing && transaction && (
+            <div className="relative rounded-xl bg-muted p-5">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:bg-background/30! absolute right-2 top-2"
+                onClick={() => {
+                  setEditing(true);
+                }}
+              >
+                <SquarePen size={17} strokeWidth={1.5} />
+              </Button>
 
-          <span className="flex items-start">
-            <EnumSelect
-              enumOptions={transactionTypes ?? []}
-              placeholder="Select a type"
-              label="Type"
-              value={typeValue}
-              error={errors.type}
-              onValueChange={(value) => {
-                setTypeValue(value);
-                setErrors((prev) => ({
-                  ...prev,
-                  type: undefined,
-                }));
-              }}
-            />
+              <div className="flex items-center gap-4">
+                <div className="flex size-15 shrink-0 items-center justify-center rounded-lg bg-card">
+                  {Icon && <Icon size={36} strokeWidth={1.5} />}
+                </div>
 
-            <CurrencyInput
-              error={errors.amount}
-              value={amount}
-              onChange={(value) => {
-                setAmount(value);
-                setErrors((prev) => ({
-                  ...prev,
-                  amount: undefined,
-                }));
-              }}
-            />
-          </span>
+                <div className="flex flex-col">
+                  <h1 className="text-3xl font-light">
+                    {amount &&
+                      typeValue &&
+                      formatCurrency(
+                        getTransactionAmount(amount, typeValue),
+                        "+",
+                        "-",
+                      )}
+                  </h1>
+                  <p className="text-lg text-muted-foreground">
+                    {transactionTypes &&
+                      typeValue &&
+                      getOptionLabel(transactionTypes, typeValue)}
+                  </p>
+                </div>
+              </div>
 
-            <DatePicker
-              error={errors.date}
-              onChange={(value) => {
-                setDate(value);
-                setErrors((prev) => ({
-                  ...prev,
-                  date: undefined,
-                }));
-              }}
-              value={date}
-            />
+              <div className="mt-3">
+                <span className="flex gap-4"></span>
+                <h2 className="text-lg font-semibold">{memo}</h2>
 
-            <Notes
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Type your notes for this transaction here."
-            />
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {date && formatDateFull(date.toString())}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {editing && (
+            <div className="relative rounded-xl bg-muted p-5">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:bg-background/30! absolute right-2 top-2"
+                onClick={() => {
+                  setEditing(false);
+                }}
+              >
+                <Undo2 size={17} strokeWidth={1.5} />
+              </Button>
+              <InputField
+                value={memo}
+                onChange={(e) => {
+                  setMemo(e.target.value);
+                  setErrors((prev) => ({
+                    ...prev,
+                    memo: undefined,
+                  }));
+                }}
+                error={errors.memo}
+                label="Memo"
+                description="A short description of this transaction."
+              />
+
+              <span className="flex items-start">
+                <EnumSelect
+                  enumOptions={transactionTypes ?? []}
+                  placeholder="Select a type"
+                  label="Type"
+                  value={typeValue}
+                  error={errors.type}
+                  onValueChange={(value) => {
+                    setTypeValue(value);
+                    setErrors((prev) => ({
+                      ...prev,
+                      type: undefined,
+                    }));
+                  }}
+                />
+
+                <CurrencyInput
+                  error={errors.amount}
+                  value={amount}
+                  onChange={(value) => {
+                    setAmount(value);
+                    setErrors((prev) => ({
+                      ...prev,
+                      amount: undefined,
+                    }));
+                  }}
+                />
+              </span>
+
+              <DatePicker
+                error={errors.date}
+                onChange={(value) => {
+                  setDate(value);
+                  setErrors((prev) => ({
+                    ...prev,
+                    date: undefined,
+                  }));
+                }}
+                value={date}
+              />
+            </div>
+          )}
+
+          <Notes
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Type your notes for this transaction here."
+          />
         </div>
         <div className="mt-4 flex gap-4 justify-between">
-          <TransactionDeletePopup  onDelete={() => {
-            handleTransactionDelete()
-          }} transaction={transaction} />
-          
+          <TransactionDeletePopup
+            onDelete={() => {
+              handleTransactionDelete();
+            }}
+            transaction={transaction}
+          />
+
           <Button
             onClick={() => {
               handleTransactionEdit();
             }}
             className="py-5 px-4"
           >
-            Update
+            Save
           </Button>
         </div>
       </div>
