@@ -25,8 +25,7 @@ function SidebarLink({ to, children }: SidebarLinkProps) {
 }
 export default function Sidebar() {
   return (
-    <>
-      <div className="w-60 min-h-screen border-r border-sidebar-border bg-sidebar text-sidebar-foreground flex flex-col">
+      <div className="sticky top-0 h-screen w-50 border-r border-sidebar-border bg-sidebar text-sidebar-foreground flex flex-col">
         <h1 className="text-2xl font-bold p-5 pr-6">Flipr</h1>
           
         <SidebarLink to="/"><House size={18} />Home</SidebarLink>
@@ -34,6 +33,5 @@ export default function Sidebar() {
         <SidebarLink to="/builds"><PcCase size={18} />Builds</SidebarLink>
         <SidebarLink to="/transactions"><Landmark size={18} />Transactions</SidebarLink>
       </div>
-    </>
   );
 }

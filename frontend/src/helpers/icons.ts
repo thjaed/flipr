@@ -1,4 +1,4 @@
-import { Cable, Cpu, CreditCard, Gpu, HandCoins, HardDrive, MemoryStick, Package, PackageArrowBendUpLeft, PcCase, ShoppingCart, type LucideIcon } from "lucide-react";
+import { Cable, Cpu, CreditCard, Gpu, HandCoins, HardDrive, MemoryStick, Package, PackageArrowBendUpLeft, PcCase, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 
 export function getAssetIcon(type: string): LucideIcon {
     switch (type) {
@@ -29,6 +29,8 @@ export function getTransactionIcon(type: string): LucideIcon {
             return PackageArrowBendUpLeft
         case "Customer Refund":
             return PackageArrowBendUpLeft
+        case "Withdrawal":
+            return Wallet
         default:
             return CreditCard
     }

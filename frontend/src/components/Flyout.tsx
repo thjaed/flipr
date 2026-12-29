@@ -31,7 +31,9 @@ export default function Flyout(props: FlyoutProps) {
               <X className="size-5" strokeWidth={1.5} />
             </Button>
           </div>
-          <div className="h-full px-4 pb-4 min-h-0">{props.children}</div>
+          {props.open && (
+            <div className="h-full px-4 pb-4 min-h-0">{props.children}</div>
+          )}
         </div>
       </div>
     </>

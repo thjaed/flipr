@@ -65,7 +65,6 @@ export default function Builds() {
               onClick={() => {
                 setIsEditFlyoutOpen(false);
                 setIsCreationFlyoutOpen(true);
-
               }}
               className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
             >
