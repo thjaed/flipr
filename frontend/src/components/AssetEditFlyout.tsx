@@ -5,6 +5,8 @@ import { type EnumOption } from "../models/EnumOption";
 import { useEffect, useState } from "react";
 import { getAssetTypes, updateAsset } from "../api/assets";
 import { getBuilds } from "../api/builds";
+import { deleteAsset } from "../api/assets";
+import { Button } from "../components/ui/button";
 
 interface AssetEditFlyoutProps {
   open: boolean;
@@ -23,6 +25,18 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
   const [nameInput, setNameInput] = useState<string>("");
   const [purchaseLinkInput, setPurhcaseLinkInput] = useState<string>("");
   const [noteInput, setNoteInput] = useState<string>("");
+
+  async function handleAssetDeletion() {
+    try {
+      if (props.asset) {
+        await deleteAsset(props.asset?.id);
+        props.onAssetModification();
+        props.onClose();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
 
   async function handleAssetUpdate() {
     try {
@@ -74,7 +88,7 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
       // populate input boxes
       setNameInput(props.asset.name);
       setPurhcaseLinkInput(props.asset.purchaseLink ?? "");
-      setNoteInput(props.asset.notes?? "");
+      setNoteInput(props.asset.notes ?? "");
     }
   }, [props.asset]);
 
@@ -166,15 +180,22 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
           </div>
         </div>
 
-        <div className="mt-auto flex justify-end">
-          <button
-            className="bg-green-700/80 p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
+        <div className="mt-4 flex gap-4 justify-between">
+          <Button
+            className="py-5 px-4"
+            variant="destructive"
+            onClick={() => handleAssetDeletion()}
+          >
+            Delete
+          </Button>
+          <Button
+            className="py-5 px-4"
             onClick={() => {
               handleAssetUpdate();
             }}
           >
             Update
-          </button>
+          </Button>
         </div>
       </div>
     </Flyout>

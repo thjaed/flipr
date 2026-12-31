@@ -1,65 +1,10 @@
 import { useEffect, useState } from "react";
 import { type Asset } from "../models/Asset.ts";
-import { getAssets, deleteAsset } from "../api/assets.ts";
-import { Plus, Trash, PackageQuestionMark, SquarePen } from "lucide-react";
-import { getAssetIcon } from "../helpers/icons.ts";
+import { getAssets } from "../api/assets.ts";
+import { Plus, PackageQuestionMark } from "lucide-react";
 import AssetCreationFlyout from "../components/AssetCreationFlyout.tsx";
 import AssetEditFlyout from "../components/AssetEditFlyout.tsx";
-
-type BuildGroup = {
-  buildId: number;
-  pc?: Asset;
-  components: Asset[];
-};
-
-function renderAsset(asset: Asset, onEdit: () => void, onDelete: () => void) {
-  const Icon = getAssetIcon(asset.assetTypeValue);
-  return (
-    <li
-      key={asset.id}
-      className="flex items-center gap-6 px-5 py-4 border border-neutral-800 justify-between"
-    >
-      <div className="flex gap-4 items-center">
-        <Icon size={28} className="text-neutral-300" />
-        <div className="flex flex-col">
-          <span className="flex gap-2 text-xl">
-            <p>{asset.name}</p>
-            <p className="text-neutral-400">{asset.assetTypeLabel}</p>
-          </span>
-          {asset.buildSummary && asset.assetTypeValue !== "PC" ? (
-            <span className="flex gap-1">
-              <p className="text-neutral-400">Assigned to</p>
-              <p>{asset.buildSummary.pcName}</p>
-            </span>
-          ) : asset.buildSummary ? (
-            <p className="text-neutral-400">Assigned to a build</p>
-          ) : (
-            <p className="text-green-600/80">Unassigned</p>
-          )}
-        </div>
-      </div>
-
-      <div className="flex gap-2">
-        <button
-          onClick={onEdit}
-          className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
-        >
-          <SquarePen size={20} />
-        </button>
-
-        <button
-          onClick={onDelete}
-          className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
-        >
-          <Trash
-            size={20}
-            className="group-hover:text-red-600/80 transition-colors"
-          />
-        </button>
-      </div>
-    </li>
-  );
-}
+import { AssetTable } from "@/components/AssetTable.tsx";
 
 export default function Assets() {
   const [assets, setAssets] = useState<Asset[] | null>(null);
@@ -67,46 +12,6 @@ export default function Assets() {
     useState<boolean>(false);
   const [editingAsset, setEditingAsset] = useState<Asset>();
   const [isEditFlyoutOpen, setIsEditFlyoutOpen] = useState<boolean>(false);
-
-  function groupAssets(assets: Asset[]) {
-    let grouped: BuildGroup[] = [];
-    let unassigned: Asset[] = [];
-
-    for (let asset of assets) {
-      if (asset.buildSummary) {
-        // if there is a build associated
-        const group = grouped.find(
-          (g) => g.buildId === asset.buildSummary?.buildId,
-        );
-        if (group) {
-          // add this asset to the group
-          // set PC to this asset if it is a PC else add it to components
-          asset.assetTypeValue === "PC"
-            ? (group.pc = asset)
-            : group.components.push(asset);
-        } else {
-          if (asset.assetTypeValue === "PC") {
-            // make a new group with this PC
-            grouped.push({
-              buildId: asset.buildSummary.buildId,
-              pc: asset,
-              components: [],
-            });
-          } else {
-            // make a new group with this component and no PC
-            grouped.push({
-              buildId: asset.buildSummary.buildId,
-              components: [asset],
-            });
-          }
-        }
-      } else {
-        unassigned.push(asset);
-      }
-    }
-
-    return { grouped, unassigned };
-  }
 
   async function loadAssets() {
     try {
@@ -116,22 +21,9 @@ export default function Assets() {
     }
   }
 
-  async function handleAssetDeletion(id: number) {
-    try {
-      await deleteAsset(id);
-      await loadAssets();
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
   useEffect(() => {
     loadAssets();
   }, []);
-
-  const { grouped, unassigned } = assets
-    ? groupAssets(assets)
-    : { grouped: [], unassigned: [] };
 
   return (
     <>
@@ -152,46 +44,14 @@ export default function Assets() {
 
           {assets && assets.length > 0 ? (
             <>
-                {grouped.map((build: BuildGroup) => (
-                  <ul className="divide-y divide-neutral-600 border-neutral-600 bg-neutral-950 shadow-sm my-6">
-                    {renderAsset(
-                      build.pc!,
-                      () => {
-                        setEditingAsset(build.pc);
-                        setIsCreationFlyoutOpen(false);
-                        setIsEditFlyoutOpen(true);
-                      },
-                      () => handleAssetDeletion(build.pc!.id),
-                    )}
-
-                    {build.components.map((a) =>
-                      renderAsset(
-                        a,
-                        () => {
-                          setEditingAsset(a);
-                          setIsCreationFlyoutOpen(false);
-                          setIsEditFlyoutOpen(true);
-                        },
-                        () => handleAssetDeletion(a.id),
-                      ),
-                    )}
-                  </ul>
-                ))}
-
-                <ul className="divide-y divide-neutral-600 border-neutral-600 bg-neutral-950 shadow-sm my-6">
-                  {unassigned?.map((asset: Asset) => {
-                  return renderAsset(
-                    asset,
-                    () => {
-                      setEditingAsset(asset);
-                      setIsCreationFlyoutOpen(false);
-                      setIsEditFlyoutOpen(true);
-                    },
-                    () => handleAssetDeletion(asset.id),
-                  );
-                })}
-                </ul>
-                
+              <AssetTable
+                assets={assets}
+                onAssetClick={(asset) => {
+                  setEditingAsset(asset)
+                  setIsEditFlyoutOpen(true)
+                  setIsCreationFlyoutOpen(false)
+                }}
+              />
             </>
           ) : assets ? (
             <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">

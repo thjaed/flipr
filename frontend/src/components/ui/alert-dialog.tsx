@@ -128,14 +128,20 @@ function AlertDialogDescription({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Description>) {
   return (
-    <AlertDialogPrimitive.Description
-      data-slot="alert-dialog-description"
-      className={cn(
+    //<AlertDialogPrimitive.Description
+    //  data-slot="alert-dialog-description"
+    //  className={cn(
+    //    "text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+    //    className
+    //  )}
+    //  {...props}
+    ///>
+
+    // needed because we are putting more than text in the description (can't put <div> in <p>)
+    <div className={cn(
         "text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
-      )}
-      {...props}
-    />
+     )}>{props.children}</div>
   )
 }
 

@@ -6,7 +6,7 @@ import { clsx } from "cn";
 
 interface AssetTableProps {
   assets: Asset[];
-  onAssetClick: (id: number) => void;
+  onAssetClick: (Asset: Asset) => void;
 }
 
 interface RenderAssetProps {
@@ -111,14 +111,14 @@ export function AssetTable(props: AssetTableProps) {
           <Fragment key={group.pc!.id}>
             {renderAsset({
               asset: group.pc!,
-              onClick: () => props.onAssetClick(group.pc!.id),
+              onClick: () => props.onAssetClick(group.pc!),
             })}
 
             {group.components.map((a) =>
               renderAsset({
                 asset: a,
                 indent: true,
-                onClick: () => props.onAssetClick(a.id),
+                onClick: () => props.onAssetClick(a),
               }),
             )}
           </Fragment>
@@ -126,17 +126,16 @@ export function AssetTable(props: AssetTableProps) {
     </TableBody>
     </Table>
 
-    <Table className="text-sm">
-      <TableBody>
-
-        {unassigned.map((asset) =>
-          renderAsset({
-            asset,
-            onClick: () => props.onAssetClick(asset.id),
-          }),
-        )}
-      </TableBody>
-    </Table>
+      <Table className="text-sm">
+        <TableBody>
+          {unassigned.map((asset) =>
+            renderAsset({
+              asset,
+              onClick: () => props.onAssetClick(asset),
+            }),
+          )}
+        </TableBody>
+      </Table>
     </div>
   );
 }
