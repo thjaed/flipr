@@ -8,7 +8,7 @@ import { getBuildStatuses, updateBuild } from "../api/builds";
 interface BuildEditFlyoutProps {
   open: boolean,
   onClose: () => void;
-  build?: Build;
+  build: Build | null;
   assets: Asset[];
   onBuildModification: () => void;
 }

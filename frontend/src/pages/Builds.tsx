@@ -13,6 +13,7 @@ import {
   PackageQuestionMark,
 } from "lucide-react";
 import clsx from "clsx";
+import { Button } from "../components/ui/button.tsx"
 
 export default function Builds() {
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -20,9 +21,7 @@ export default function Builds() {
 
   const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] =
     useState<boolean>(false);
-  const [isEditFlyoutOpen, setIsEditFlyoutOpen] =
-    useState<boolean>(false);
-  const [editingBuild, setEditingBuild] = useState<Build>();
+  const [editingBuild, setEditingBuild] = useState<Build  | null>(null);
 
   async function loadAssets() {
     try {
@@ -61,18 +60,21 @@ export default function Builds() {
         <main className="flex-1 mx-auto px-10 mt-10 max-w-5xl">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold">Your Builds</h1>
-            <button
+
+            <Button
+              size="lg"
+              className="px-4 py-5 text-md"
               onClick={() => {
-                setIsEditFlyoutOpen(false);
+                setEditingBuild(null);
                 setIsCreationFlyoutOpen(true);
               }}
-              className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
             >
-              <span className="flex gap-1 px-1 items-center">
-                <Plus size={22} />
-                Create New Build
+              <span className="flex gap-1 items-center">
+                <Plus className="size-5" />
+                <p>Create Build</p>
               </span>
-            </button>
+            </Button>
+
           </div>
 
           {builds && builds.length > 0 ? (
@@ -102,9 +104,7 @@ export default function Builds() {
                     <button
                       onClick={() => {
                         setEditingBuild(build);
-                        setIsCreationFlyoutOpen(false);
-                        setIsEditFlyoutOpen(true);
-                        
+                        setIsCreationFlyoutOpen(false);                        
                       }}
                       className="group transition-colors p-2 hover:cursor-pointer hover:bg-neutral-700 rounded-md"
                     >
@@ -124,15 +124,13 @@ export default function Builds() {
                 </li>
               ))}
             </ul>
-          ) : builds ? (
-            <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
+          ) : builds && (
+            <div className="flex flex-col gap-12 items-center justify-center h-[60vh]">
               <PackageQuestionMark size={64} />
               <p className="text-lg">
                 You don't have any builds. Add one above!
               </p>
             </div>
-          ) : (
-            <></>
           )}
 
         </main>
@@ -148,11 +146,11 @@ export default function Builds() {
             assets={assets}
           />
           
-          <BuildEditFlyout open={isEditFlyoutOpen} build={editingBuild} assets={assets} onBuildModification={() => {
+          <BuildEditFlyout open={editingBuild !== null} build={editingBuild} assets={assets} onBuildModification={() => {
             loadAssets();
             loadBuilds();
           }}
-            onClose={() => setIsEditFlyoutOpen(false)} />
+            onClose={() => setEditingBuild(null)} />
         </aside>
       </div>
     </>

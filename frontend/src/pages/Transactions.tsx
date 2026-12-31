@@ -62,7 +62,7 @@ export default function Transactions() {
           ) : (
             transactions &&
             transactions.length === 0 && (
-              <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
+              <div className="flex flex-col gap-12 items-center justify-center h-[60vh]">
                 <Landmark size={64} />
                 <p className="text-lg">
                   You haven't recorded any transactions yet.

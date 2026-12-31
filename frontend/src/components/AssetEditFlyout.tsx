@@ -12,7 +12,7 @@ interface AssetEditFlyoutProps {
   open: boolean;
   onClose: () => void;
   onAssetModification: () => void;
-  asset?: Asset;
+  asset: Asset | null;
 }
 
 export default function AssetEditFlyout(props: AssetEditFlyoutProps) {

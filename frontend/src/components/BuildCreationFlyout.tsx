@@ -121,12 +121,14 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
   }, []);
 
   useEffect(() => {
-    if (transactionEnabled && pcNameInput.length > 0) {
-      setMemo(`Purchased ${pcNameInput}`);
+    if (transactionEnabled && pcNameInput.length > 0 && newAssets.length > 0) {
+      setMemo(`Purchased ${pcNameInput} with components`);
+    } else if (transactionEnabled && pcNameInput.length > 0) {
+      setMemo(`Purchased ${pcNameInput} with no components`)
     } else if (transactionEnabled) {
       setMemo("");
     }
-  }, [pcNameInput, transactionEnabled]);
+  }, [pcNameInput, transactionEnabled, newAssets]);
 
   return (
     <Flyout open={props.open} title="Create a Build" onClose={close}>

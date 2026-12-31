@@ -5,13 +5,13 @@ import { Plus, PackageQuestionMark } from "lucide-react";
 import AssetCreationFlyout from "../components/AssetCreationFlyout.tsx";
 import AssetEditFlyout from "../components/AssetEditFlyout.tsx";
 import { AssetTable } from "@/components/AssetTable.tsx";
+import { Button } from "../components/ui/button.tsx";
 
 export default function Assets() {
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [isCreationFlyoutOpen, setIsCreationFlyoutOpen] =
     useState<boolean>(false);
-  const [editingAsset, setEditingAsset] = useState<Asset>();
-  const [isEditFlyoutOpen, setIsEditFlyoutOpen] = useState<boolean>(false);
+  const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
 
   async function loadAssets() {
     try {
@@ -31,37 +31,36 @@ export default function Assets() {
         <main className="flex-1 mx-auto px-10 mt-10 max-w-5xl">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold">Your Assets</h1>
-            <button
-              onClick={() => setIsCreationFlyoutOpen(true)}
-              className="bg-green-700/80 p-2 hover:cursor-pointer border border-transparent hover:border-white"
+            <Button
+              size="lg"
+              className="px-4 py-5 text-md"
+              onClick={() => {
+                setEditingAsset(null);
+                setIsCreationFlyoutOpen(true);
+              }}
             >
-              <span className="flex gap-1 px-1 items-center">
-                <Plus size={22} />
-                Add Asset
+              <span className="flex gap-1 items-center">
+                <Plus className="size-5" />
+                <p>Add Asset</p>
               </span>
-            </button>
+            </Button>
           </div>
 
           {assets && assets.length > 0 ? (
-            <>
-              <AssetTable
-                assets={assets}
-                onAssetClick={(asset) => {
-                  setEditingAsset(asset)
-                  setIsEditFlyoutOpen(true)
-                  setIsCreationFlyoutOpen(false)
-                }}
-              />
-            </>
-          ) : assets ? (
-            <div className="flex flex-col gap-12 items-center justify-center h-[60vh] text-neutral-300">
+            <AssetTable
+              assets={assets}
+              onAssetClick={(asset) => {
+                setIsCreationFlyoutOpen(false);
+                setEditingAsset(asset);
+              }}
+            />
+          ) : (
+            <div className="flex flex-col gap-12 items-center justify-center h-[60vh]">
               <PackageQuestionMark size={64} />
               <p className="text-lg">
                 You don't have any assets. Add one above!
               </p>
             </div>
-          ) : (
-            <></>
           )}
         </main>
         <aside>
@@ -74,11 +73,11 @@ export default function Assets() {
           />
 
           <AssetEditFlyout
-            onClose={() => setIsEditFlyoutOpen(false)}
+            onClose={() => setEditingAsset(null)}
             onAssetModification={() => {
               loadAssets();
             }}
-            open={isEditFlyoutOpen}
+            open={editingAsset !== null}
             asset={editingAsset}
           />
         </aside>
