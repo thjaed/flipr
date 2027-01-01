@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import Flyout from "./Flyout";
 import { getTransactionTypes, recordTransaction } from "../api/transaction";
-import type { TransactionCreationDto } from "../models/Transaction";
+import type {
+  TransactionCreationDto,
+  TransactionCreationErrors,
+} from "../models/Transaction";
 import { DatePicker } from "./DatePicker";
 import { format } from "date-fns";
 import { CurrencyInput } from "./CurrencyInput";
@@ -17,15 +20,6 @@ interface TransactionCreationFlyoutProps {
   onTransactionCreation: () => void;
 }
 
-type TransactionCreationErrors = {
-  general?: string;
-  memo?: string;
-  amount?: string;
-  date?: string;
-  type?: string;
-  note?: string;
-};
-
 export default function TransactionCreationFlyout(
   props: TransactionCreationFlyoutProps,
 ) {
@@ -35,6 +29,7 @@ export default function TransactionCreationFlyout(
   const [date, setDate] = useState<Date>();
   const [transactionTypes, setTransactionTypes] = useState<EnumOption[]>();
   const [typeValue, setTypeValue] = useState<string | null>(null);
+  const [url, setUrl] = useState("");
   const [notes, setNotes] = useState("");
 
   function close() {
@@ -43,6 +38,7 @@ export default function TransactionCreationFlyout(
     setAmount(null);
     setDate(undefined);
     setTypeValue(null);
+    setUrl("");
     setNotes("");
     props.onClose();
   }
@@ -67,7 +63,7 @@ export default function TransactionCreationFlyout(
       }
 
       let transactionAmount;
-      if (["Purchase", "Customer Refund", "Withdrawal"].includes(typeValue)) {
+      if (["Purchase", "CustomerRefund", "Withdrawal"].includes(typeValue)) {
         // make the value negative for costs
         transactionAmount = amount * -1;
       } else {
@@ -79,6 +75,7 @@ export default function TransactionCreationFlyout(
         date: format(date.toDateString(), "yyyy-MM-dd"),
         typeValue: typeValue,
         amount: transactionAmount,
+        url: url,
         notes: notes !== "" ? notes : null,
       };
       await recordTransaction(transaction);
@@ -161,9 +158,29 @@ export default function TransactionCreationFlyout(
             value={date}
           />
 
+          <InputField
+            value={url ?? ""}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setErrors((prev) => ({
+                ...prev,
+                url: undefined,
+              }));
+            }}
+            label="URL"
+            placeholder="https://"
+            description="An optional URL for the related transaction."
+          />
+
           <Notes
             value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            onChange={(e) => {
+              setNotes(e.target.value);
+              setErrors((prev) => ({
+                ...prev,
+                url: undefined,
+              }));
+            }}
             placeholder="Type your notes for this transaction here."
           />
         </div>

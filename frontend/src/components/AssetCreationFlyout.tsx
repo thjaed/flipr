@@ -40,6 +40,7 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
     memo: "",
     amount: null,
     date: null,
+    url: ""
   });
 
   const [builds, setBuilds] = useState<EnumOption[]>([]);
@@ -56,6 +57,7 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
       memo: "",
       amount: null,
       date: null,
+      url: ""
     });
 
     setSelectedBuildId(null);

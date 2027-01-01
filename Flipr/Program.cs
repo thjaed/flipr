@@ -114,6 +114,7 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
             Type = TransactionType.Purchase,
             Memo = assetDto.newTransaction.Memo,
             Amount = assetDto.newTransaction.Amount,
+            Url = assetDto.newTransaction.Url,
             PurchaseAssets = [asset]
         };
 
@@ -530,6 +531,7 @@ app.MapPost("/transactions", (TransactionCreationDto transactionDto, FliprDbCont
         Date = transactionDto.Date,
         Type = Enum.Parse<TransactionType>(transactionDto.TypeValue),
         Memo = transactionDto.Memo,
+        Url = transactionDto.Url,
         Amount = transactionDto.Amount
     };
 
@@ -577,6 +579,7 @@ app.MapPut("/transactions/{id}", (int id, TransactionEditDto transactionDto, Fli
     if (transactionDto.Memo != null) transaction.Memo = transactionDto.Memo;
     if (transactionDto.Amount is decimal amount) transaction.Amount = amount;
     if (transactionDto.Notes != null) transaction.Notes = transactionDto.Notes;
+    if (transactionDto.Url != null) transaction.Url = transactionDto.Url;
 
     db.SaveChanges();
 

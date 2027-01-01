@@ -7,6 +7,7 @@ export interface EmbeddedTransactionForm {
   memo: string;
   date: Date | null;
   amount: number | null;
+  url: string | null;
 }
 export interface EmbeddedTransactionFieldsProps {
   transaction: EmbeddedTransactionForm;
@@ -22,7 +23,7 @@ export function EmbeddedTransactionFields({
   onErrorsChange,
 }: EmbeddedTransactionFieldsProps) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 rounded-xl bg-muted p-3">
       <InputField
         value={transaction.memo}
         onChange={(e) => {
@@ -70,6 +71,18 @@ export function EmbeddedTransactionFields({
           }}
         />
       </span>
+
+      <InputField
+        value={transaction.url ?? ""}
+        onChange={(e) => {
+          onTransactionChange({
+            ...transaction,
+            url: e.target.value,
+          });
+        }}
+        label="Purchase URL"
+        placeholder="https://"
+      />
     </div>
   );
 }

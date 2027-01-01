@@ -59,6 +59,7 @@ export default function TransactionEditFlyout(
   const [date, setDate] = useState<Date>();
   const [transactionTypes, setTransactionTypes] = useState<EnumOption[]>();
   const [typeValue, setTypeValue] = useState<string | null>(null);
+  const [url, setUrl] = useState("");
   const [notes, setNotes] = useState("");
   const [transaction, setTransaction] = useState<Transaction>();
   const [editing, setEditing] = useState(false);
@@ -70,6 +71,7 @@ export default function TransactionEditFlyout(
     setDate(undefined);
     setTypeValue(null);
     setNotes("");
+    setUrl("");
     setTransaction(undefined);
     setEditing(false);
     props.onClose();
@@ -86,6 +88,7 @@ export default function TransactionEditFlyout(
         setDate(new Date(transaction.date));
         setTypeValue(transaction.type.value);
         setNotes(transaction.notes ?? "");
+        setUrl(transaction.url ?? "");
       }
     } catch (e) {
       if (e && typeof e === "object" && "errors" in e) {
@@ -122,6 +125,7 @@ export default function TransactionEditFlyout(
         date: format(date.toDateString(), "yyyy-MM-dd"),
         typeValue: typeValue,
         amount: getTransactionAmount(amount, typeValue),
+        url: url,
         notes: notes !== "" ? notes : null,
       };
       await updateTransaction(props.transactonId, transaction);
@@ -210,13 +214,13 @@ export default function TransactionEditFlyout(
                 </div>
               </div>
 
-              <div className="mt-3">
-                <span className="flex gap-4"></span>
+              <div className="mt-3 flex flex-col gap-1">
                 <h2 className="text-lg font-semibold">{memo}</h2>
 
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {date && formatDateFull(date.toString())}
                 </p>
+                {url && <p className="overflow-hidden">{url}</p>}
               </div>
             </div>
           )}
@@ -233,60 +237,76 @@ export default function TransactionEditFlyout(
               >
                 <Undo2 size={17} strokeWidth={1.5} />
               </Button>
-              <InputField
-                value={memo}
-                onChange={(e) => {
-                  setMemo(e.target.value);
-                  setErrors((prev) => ({
-                    ...prev,
-                    memo: undefined,
-                  }));
-                }}
-                error={errors.memo}
-                label="Memo"
-                description="A short description of this transaction."
-              />
-
-              <span className="flex items-start gap-2">
-                <EnumSelect
-                  enumOptions={transactionTypes ?? []}
-                  placeholder="Select a type"
-                  label="Type"
-                  value={typeValue}
-                  error={errors.type}
-                  onValueChange={(value) => {
-                    setTypeValue(value);
+              <div className="flex flex-col gap-4">
+                <InputField
+                  value={memo}
+                  onChange={(e) => {
+                    setMemo(e.target.value);
                     setErrors((prev) => ({
                       ...prev,
-                      type: undefined,
+                      memo: undefined,
                     }));
                   }}
+                  error={errors.memo}
+                  label="Memo"
+                  description="A short description of this transaction."
                 />
 
-                <CurrencyInput
-                  error={errors.amount}
-                  value={amount}
+                <span className="flex items-start gap-2">
+                  <EnumSelect
+                    enumOptions={transactionTypes ?? []}
+                    placeholder="Select a type"
+                    label="Type"
+                    value={typeValue}
+                    error={errors.type}
+                    onValueChange={(value) => {
+                      setTypeValue(value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        type: undefined,
+                      }));
+                    }}
+                  />
+
+                  <CurrencyInput
+                    error={errors.amount}
+                    value={amount}
+                    onChange={(value) => {
+                      setAmount(value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        amount: undefined,
+                      }));
+                    }}
+                  />
+                </span>
+
+                <DatePicker
+                  error={errors.date}
                   onChange={(value) => {
-                    setAmount(value);
+                    setDate(value);
                     setErrors((prev) => ({
                       ...prev,
-                      amount: undefined,
+                      date: undefined,
                     }));
                   }}
+                  value={date}
                 />
-              </span>
 
-              <DatePicker
-                error={errors.date}
-                onChange={(value) => {
-                  setDate(value);
-                  setErrors((prev) => ({
-                    ...prev,
-                    date: undefined,
-                  }));
-                }}
-                value={date}
-              />
+                <InputField
+                  value={url ?? ""}
+                  onChange={(e) => {
+                    setUrl(e.target.value);
+                    setErrors((prev) => ({
+                      ...prev,
+                      url: undefined,
+                    }));
+                  }}
+                  label="URL"
+                  placeholder="https://"
+                  description="An optional URL for the related transaction."
+                />
+              </div>
             </div>
           )}
 
