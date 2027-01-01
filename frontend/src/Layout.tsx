@@ -9,7 +9,7 @@ export default function Layout() {
         <Sidebar />
       </aside>
         
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <main className="min-w-0 min-h-0 flex-1">
         <Outlet />
       </main>
         

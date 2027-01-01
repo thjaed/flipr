@@ -27,41 +27,45 @@ export default function Assets() {
 
   return (
     <>
-      <div className="flex w-full">
-        <main className="flex-1 mx-auto px-10 mt-10 max-w-5xl">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-3xl font-bold">Your Assets</h1>
-            <Button
-              size="lg"
-              className="px-4 py-5 text-md"
-              onClick={() => {
-                setEditingAsset(null);
-                setIsCreationFlyoutOpen(true);
-              }}
-            >
-              <span className="flex gap-1 items-center">
-                <Plus className="size-5" />
-                <p>Add Asset</p>
-              </span>
-            </Button>
-          </div>
-
-          {assets && assets.length > 0 ? (
-            <AssetTable
-              assets={assets}
-              onAssetClick={(asset) => {
-                setIsCreationFlyoutOpen(false);
-                setEditingAsset(asset);
-              }}
-            />
-          ) : assets && (
-            <div className="flex flex-col gap-12 items-center justify-center h-[60vh]">
-              <PackageQuestionMark size={64} />
-              <p className="text-lg">
-                You don't have any assets. Add one above!
-              </p>
+      <div className="flex h-full min-h-0 w-full">
+        <main className="min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto mt-10 max-w-5xl px-10">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-3xl font-bold">Your Assets</h1>
+              <Button
+                size="lg"
+                className="px-4 py-5 text-md"
+                onClick={() => {
+                  setEditingAsset(null);
+                  setIsCreationFlyoutOpen(true);
+                }}
+              >
+                <span className="flex gap-1 items-center">
+                  <Plus className="size-5" />
+                  <p>Add Asset</p>
+                </span>
+              </Button>
             </div>
-          )}
+
+            {assets && assets.length > 0 ? (
+              <AssetTable
+                assets={assets}
+                onAssetClick={(asset) => {
+                  setIsCreationFlyoutOpen(false);
+                  setEditingAsset(asset);
+                }}
+              />
+            ) : (
+              assets && (
+                <div className="flex flex-col gap-12 items-center justify-center h-[60vh]">
+                  <PackageQuestionMark size={64} />
+                  <p className="text-lg">
+                    You don't have any assets. Add one above!
+                  </p>
+                </div>
+              )
+            )}
+          </div>
         </main>
         <aside>
           <AssetCreationFlyout

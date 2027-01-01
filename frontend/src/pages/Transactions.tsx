@@ -30,46 +30,48 @@ export default function Transactions() {
 
   return (
     <>
-      <div className="flex w-full">
-        <main className="flex-1 mx-auto px-10 mt-10 max-w-5xl">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-3xl font-bold">Your Transactions</h1>
-            <Button
-              size="lg"
-              className="px-4 py-5 text-md"
-              onClick={() => {
-                setEditingTransactionId(null);
-                setIsCreationFlyoutOpen(true);
-              }}
-            >
-              <span className="flex gap-1 items-center">
-                <Plus className="size-5" />
-                <p>Record Transaction</p>
-              </span>
-            </Button>
-          </div>
+      <div className="flex h-full min-h-0 w-full">
+        <main className="min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto mt-10 max-w-5xl px-10">
+            <div className="flex justify-between items-center mb-6">
+              <h1 className="text-3xl font-bold">Your Transactions</h1>
+              <Button
+                size="lg"
+                className="px-4 py-5 text-md"
+                onClick={() => {
+                  setEditingTransactionId(null);
+                  setIsCreationFlyoutOpen(true);
+                }}
+              >
+                <span className="flex gap-1 items-center">
+                  <Plus className="size-5" />
+                  <p>Record Transaction</p>
+                </span>
+              </Button>
+            </div>
 
-          {transactions && transactions.length > 0 ? (
-            <TransactionTable
-              transactions={
-                transactions && transactions.length > 0 ? transactions : []
-              }
-              onTransactionClick={(id) => {
-                setIsCreationFlyoutOpen(false);
-                setEditingTransactionId(id);
-              }}
-            />
-          ) : (
-            transactions &&
-            transactions.length === 0 && (
-              <div className="flex flex-col gap-12 items-center justify-center h-[60vh]">
-                <Landmark size={64} />
-                <p className="text-lg">
-                  You haven't recorded any transactions yet.
-                </p>
-              </div>
-            )
-          )}
+            {transactions && transactions.length > 0 ? (
+              <TransactionTable
+                transactions={
+                  transactions && transactions.length > 0 ? transactions : []
+                }
+                onTransactionClick={(id) => {
+                  setIsCreationFlyoutOpen(false);
+                  setEditingTransactionId(id);
+                }}
+              />
+            ) : (
+              transactions &&
+              transactions.length === 0 && (
+                <div className="flex flex-col gap-12 items-center justify-center h-[60vh]">
+                  <Landmark size={64} />
+                  <p className="text-lg">
+                    You haven't recorded any transactions yet.
+                  </p>
+                </div>
+              )
+            )}
+          </div>
         </main>
         <aside>
           <TransactionCreationFlyout

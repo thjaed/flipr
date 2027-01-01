@@ -14,7 +14,7 @@ export default function Flyout(props: FlyoutProps) {
     <>
       <div
         className={clsx(
-          "w-0 overflow-hidden transition-[width] border-l border-sidebar-border bg-sidebar flex flex-col",
+          "sticky top-0 w-0 overflow-hidden transition-[width] border-l border-sidebar-border bg-sidebar flex flex-col",
           props.open && "w-120 h-screen",
           !props.open && "border-none h-0",
         )}
