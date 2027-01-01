@@ -23,7 +23,7 @@ public class Asset
     {
         string typeLabel = Type.GetType().GetField(Type.ToString())!.GetCustomAttribute<DisplayAttribute>()!.Name ?? "";
         BuildSummaryDto? buildSummary = null;
-        
+
         if (pcName != null && BuildId != null)
         {
             buildSummary = new BuildSummaryDto
@@ -50,7 +50,7 @@ public class Asset
     public AssetSummaryDto ToAssetSummaryDto(string? pcName = null)
     {
         BuildSummaryDto? buildSummary = null;
-        
+
         if (pcName != null && BuildId != null)
         {
             buildSummary = new BuildSummaryDto
@@ -111,11 +111,10 @@ public class AssetSummaryDto
 public class AssetCreationDto
 {
     [Required]
-    public string Name { get; set; } = "";
-
+    public required string Name { get; set; }
     [Required]
-    public string AssetTypeValue { get; set; } = "";
-    public string? PurchaseLink { get; set; }
+    public required string AssetTypeValue { get; set; }
+    public int? BuildId { get; set; }
     public EmbeddedTransactionCreationDto? newTransaction { get; set; }
 }
 

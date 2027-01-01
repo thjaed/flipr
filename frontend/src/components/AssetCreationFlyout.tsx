@@ -10,6 +10,9 @@ import { InputField } from "./ui/InputField";
 import { CurrencyInput } from "./CurrencyInput";
 import { DatePicker } from "./DatePicker";
 import { format } from "date-fns";
+import { getBuilds } from "@/api/builds";
+import { EnumSelect } from "./EnumSelect";
+import { Button } from "@/components/ui/button";
 
 interface AssetCreationFlyoutProps {
   open: boolean;
@@ -27,8 +30,9 @@ interface CreationErrors {
 export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
   const [assetInput, setAssetInput] = useState<string>("");
   const [assetTypes, setAssetTypes] = useState<EnumOption[]>([]);
-  const [selectedAssetTypeValue, setSelectedAssetTypeValue] =
-    useState<string>();
+  const [selectedAssetTypeValue, setSelectedAssetTypeValue] = useState<
+    string | null
+  >(null);
 
   const [transactionEnabled, setTransactionEnabled] = useState(false);
   const [errors, setErrors] = useState<CreationErrors>({});
@@ -36,22 +40,23 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
   const [amount, setAmount] = useState<number | null>(null);
   const [date, setDate] = useState<Date | undefined>(new Date());
 
+  const [builds, setBuilds] = useState<EnumOption[]>([]);
+  const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
+
   function close() {
     // reset state
-    setAssetInput("")
-    if (assetTypes.length > 0) {
-      // set selected type back to default
-      setSelectedAssetTypeValue(assetTypes[0].value);
-    } else {
-      setSelectedAssetTypeValue(undefined)
-    }
+    setAssetInput("");
+    setSelectedAssetTypeValue(null);
+
     setTransactionEnabled(false);
     setErrors({});
     setMemo("");
     setAmount(null);
     setDate(new Date());
-    props.onClose();
 
+    setSelectedBuildId(null);
+
+    props.onClose();
   }
 
   async function handleAssetCreation() {
@@ -75,11 +80,13 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
           transaction = {
             memo: memo,
             amount: Math.abs(amount) * -1,
-            date: format(date.toDateString(), "yyyy-MM-dd")
-          }
+            date: format(date.toDateString(), "yyyy-MM-dd"),
+          };
         }
+
         const asset: AssetCreationDto = {
           name: assetInput,
+          buildId: selectedBuildId ? Number(selectedBuildId) : null,
           assetTypeValue: selectedAssetTypeValue,
           newTransaction: transaction,
         };
@@ -95,9 +102,27 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
     }
   }
 
+  async function loadBuilds() {
+    try {
+      // convert build objects to EnumOption for selection box
+      const builds = await getBuilds();
+      let options: EnumOption[] = [];
+
+      for (let build of builds) {
+        options.push({ value: build.id.toString(), label: build.pcName });
+      }
+
+      setBuilds(options);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   async function loadAssetTypes() {
     try {
-      setAssetTypes(await getAssetTypes());
+      const types = await getAssetTypes();
+
+      setAssetTypes(types.filter((x) => x.value !== "PC"));
     } catch (e) {
       console.error(e);
     }
@@ -105,52 +130,49 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
 
   useEffect(() => {
     loadAssetTypes();
+    loadBuilds();
   }, []);
 
   useEffect(() => {
-    // set first type to be selected in the dropdown
-    if (assetTypes.length > 0 && !selectedAssetTypeValue) {
-      setSelectedAssetTypeValue(assetTypes[0].value);
-    }
-  }, [assetTypes]);
-
-  useEffect(() => {
     if (transactionEnabled && assetInput.length > 0) {
-      setMemo(`Purchased ${assetInput}`)
+      setMemo(`Purchased ${assetInput}`);
     } else if (transactionEnabled) {
-      setMemo("")
+      setMemo("");
     }
-  }, [assetInput, transactionEnabled])
+  }, [assetInput, transactionEnabled]);
 
   return (
     <>
       <Flyout open={props.open} title="Add an Asset" onClose={close}>
         <div className="flex flex-col h-full justify-between">
           <div className="flex flex-col gap-4 mb-8">
-            <span className="flex gap-3 items-center">
-              <label>Name</label>
-              <input
-                onChange={(e) => setAssetInput(e.target.value)}
-                value={assetInput}
-                placeholder="Dell Optiplex 3050"
-                className="flex-1 p-1 border border-neutral-600"
-              ></input>
+            <span className="flex justify-between w-full gap-2">
+              <div className="w-full">
+                <InputField
+                  value={assetInput}
+                  onChange={(e) => setAssetInput(e.target.value)}
+                  label="Name"
+                />
+              </div>
+              <EnumSelect
+                className="w-60"
+                enumOptions={assetTypes}
+                placeholder="Select a Type"
+                label="Type"
+                value={selectedAssetTypeValue}
+                onValueChange={(value) => {
+                  setSelectedAssetTypeValue(value);
+                }}
+              />
             </span>
 
-            <span className="flex gap-3 items-center">
-              <label>Type</label>
-              <select
-                className="flex-1 p-1 border border-neutral-600"
-                value={selectedAssetTypeValue}
-                onChange={(e) => setSelectedAssetTypeValue(e.target.value)}
-              >
-                {assetTypes.map((type: EnumOption) => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
-            </span>
+            <EnumSelect
+              enumOptions={builds}
+              placeholder="None"
+              label="Assigned Build"
+              value={selectedBuildId}
+              onValueChange={(value) => setSelectedBuildId(value)}
+            />
 
             <BasicCheckbox
               checked={transactionEnabled}
@@ -162,59 +184,57 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
 
             {transactionEnabled && (
               <div className="flex flex-col gap-4">
-                  <InputField
-                    value={memo}
-                    onChange={(e) => {
-                      setMemo(e.target.value);
-                      setErrors((prev) => ({
-                        ...prev,
-                        memo: undefined,
-                      }));
-                    }}
-                    error={errors.memo}
-                    label="Memo"
-                    description="A short description of this transaction."
-                  />
+                <InputField
+                  value={memo}
+                  onChange={(e) => {
+                    setMemo(e.target.value);
+                    setErrors((prev) => ({
+                      ...prev,
+                      memo: undefined,
+                    }));
+                  }}
+                  error={errors.memo}
+                  label="Memo"
+                  description="A short description of this transaction."
+                />
 
                 <span className="flex items-start gap-4">
                   <DatePicker
-                  error={errors.date}
-                  onChange={(value) => {
-                    setDate(value);
-                    setErrors((prev) => ({
-                      ...prev,
-                      date: undefined,
-                    }));
-                  }}
-                  value={date}
-                />
-                    <CurrencyInput
-                  error={errors.amount}
-                  value={amount}
-                  onChange={(value) => {
-                    setAmount(value);
-                    setErrors((prev) => ({
-                      ...prev,
-                      amount: undefined,
-                    }));
-                  }}
-                />
-
-                
+                    error={errors.date}
+                    onChange={(value) => {
+                      setDate(value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        date: undefined,
+                      }));
+                    }}
+                    value={date}
+                  />
+                  <CurrencyInput
+                    error={errors.amount}
+                    value={amount}
+                    onChange={(value) => {
+                      setAmount(value);
+                      setErrors((prev) => ({
+                        ...prev,
+                        amount: undefined,
+                      }));
+                    }}
+                  />
                 </span>
-                
               </div>
             )}
+            
           </div>
           <div className="mt-auto flex justify-end">
-            <button
+            <Button
+              className="py-5 px-4"
               onClick={() => {
                 handleAssetCreation();
               }}
-              className="bg-green-700/80 p-2 w-20 hover:cursor-pointer border border-transparent hover:border-white"
             >
               Add
-            </button>
+            </Button>
           </div>
         </div>
       </Flyout>

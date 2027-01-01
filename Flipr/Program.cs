@@ -66,42 +66,36 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
     // string length checks
     if (assetDto.Name.Length > 100) return Results.BadRequest();
     if (assetDto.AssetTypeValue.Length > 100) return Results.BadRequest();
-    if (assetDto.PurchaseLink != null && assetDto.PurchaseLink.Length > 2000) return Results.BadRequest();
 
     // trim whitespace
     assetDto.Name = assetDto.Name.Trim();
-    if (assetDto.PurchaseLink != null) assetDto.PurchaseLink = assetDto.PurchaseLink.Trim();
-
-    if (assetDto.Name == "" || assetDto.PurchaseLink == "") return Results.BadRequest();
+    if (assetDto.Name == "") return Results.BadRequest();
 
     AssetType type = Enum.Parse<AssetType>(assetDto.AssetTypeValue);
 
+    // PCs should be created by creating a build
+    if (type == AssetType.PC) return Results.BadRequest();
+
     Asset asset;
 
-    if (type == AssetType.PC)
+    if  (assetDto.BuildId != null)
     {
-        // add a build if the asset is a PC
-        Build build = new Build();
-        db.Builds.Add(build);
+        Build? build = db.Builds.Find(assetDto.BuildId);
+        if (build == null) return Results.NotFound();
 
         asset = new Asset
         {
             Name = assetDto.Name,
             Type = type,
-            PurchaseLink = assetDto.PurchaseLink,
             Build = build
         };
-        db.Assets.Add(asset);
-    }
-    else
+    }else
     {
         asset = new Asset
         {
             Name = assetDto.Name,
-            Type = type,
-            PurchaseLink = assetDto.PurchaseLink
+            Type = type
         };
-        db.Assets.Add(asset);
     }
 
     if (assetDto.newTransaction != null)
@@ -118,8 +112,12 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
             PurchaseAssets = [asset]
         };
 
+        asset.PurchaseTransaction = transaction;
+
         db.Transactions.Add(transaction);
     }
+
+    db.Assets.Add(asset);
 
     db.SaveChanges();
     return Results.Ok(assetDto);
@@ -327,8 +325,7 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
         pc = new Asset
         {
             Name = buildDto.newPC.Name,
-            Type = AssetType.PC,
-            PurchaseLink = buildDto.newPC.PurchaseLink
+            Type = AssetType.PC
         };
         db.Assets.Add(pc);
     }
@@ -379,13 +376,10 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
             // string length checks
             if (newAsset.Name.Length > 100) return Results.BadRequest();
             if (newAsset.AssetTypeValue.Length > 100) return Results.BadRequest();
-            if (newAsset.PurchaseLink != null && newAsset.PurchaseLink.Length > 2000) return Results.BadRequest();
 
             // trim whitespace
             newAsset.Name = newAsset.Name.Trim();
-            if (newAsset.PurchaseLink != null) newAsset.PurchaseLink = newAsset.PurchaseLink.Trim();
-
-            if (newAsset.Name == "" || newAsset.PurchaseLink == "") return Results.BadRequest();
+            if (newAsset.Name == "") return Results.BadRequest();
 
             AssetType type = Enum.Parse<AssetType>(newAsset.AssetTypeValue);
 
@@ -396,7 +390,6 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
             {
                 Name = newAsset.Name,
                 Type = type,
-                PurchaseLink = newAsset.PurchaseLink,
                 Build = build
             };
             db.Assets.Add(asset);

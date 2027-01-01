@@ -17,15 +17,16 @@ interface EnumSelectProps {
   value: string | null,
   onValueChange: (value: string | null) => void,
   error?: string
+  className?: string
 }
 
 export function EnumSelect(props: EnumSelectProps) {
   const items = [{value: null, label: props.placeholder}, ...props.enumOptions]
   return (
-    <Field data-invalid={props.error ? true : undefined}>
+    <Field data-invalid={props.error ? true : undefined} className={props.className} >
       <FieldLabel>{props.label}</FieldLabel>
       <Select value={props.value} onValueChange={props.onValueChange} items={items}>
-      <SelectTrigger aria-invalid={props.error ? true : undefined} className="w-full max-w-48">
+      <SelectTrigger aria-invalid={props.error ? true : undefined}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent >

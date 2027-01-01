@@ -247,7 +247,7 @@ export default function TransactionEditFlyout(
                 description="A short description of this transaction."
               />
 
-              <span className="flex items-start">
+              <span className="flex items-start gap-2">
                 <EnumSelect
                   enumOptions={transactionTypes ?? []}
                   placeholder="Select a type"

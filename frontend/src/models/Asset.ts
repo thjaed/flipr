@@ -17,8 +17,8 @@ export interface Asset {
 export interface AssetCreationDto {
     name: string,
     assetTypeValue: string,
-    purchaseLink?: string,
-    newTransaction?: EmbeddedTransactionCreationDto | null
+    buildId: number | null,
+    newTransaction: EmbeddedTransactionCreationDto | null
 }
 
 export interface AssetUpdateDto {
