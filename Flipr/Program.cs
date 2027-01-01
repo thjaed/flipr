@@ -61,17 +61,20 @@ app.MapGet("/assets", (FliprDbContext db) =>
 app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
 {
     // create an asset
-    if (assetDto.Name == null || assetDto.AssetTypeValue == null) return Results.BadRequest();
+    if (assetDto.Name == null || assetDto.TypeValue == null) return Results.BadRequest();
 
     // string length checks
     if (assetDto.Name.Length > 100) return Results.BadRequest();
-    if (assetDto.AssetTypeValue.Length > 100) return Results.BadRequest();
+    if (assetDto.TypeValue.Length > 100) return Results.BadRequest();
+    if (assetDto.Notes != null && assetDto.Notes.Length > 100) return Results.BadRequest();
 
     // trim whitespace
     assetDto.Name = assetDto.Name.Trim();
+    if (assetDto.Notes != null) assetDto.Notes = assetDto.Notes.Trim();
+
     if (assetDto.Name == "") return Results.BadRequest();
 
-    AssetType type = Enum.Parse<AssetType>(assetDto.AssetTypeValue);
+    AssetType type = Enum.Parse<AssetType>(assetDto.TypeValue);
 
     // PCs should be created by creating a build
     if (type == AssetType.PC) return Results.BadRequest();
@@ -87,14 +90,16 @@ app.MapPost("/assets", (AssetCreationDto assetDto, FliprDbContext db) =>
         {
             Name = assetDto.Name,
             Type = type,
-            Build = build
+            Build = build,
+            Notes = assetDto.Name
         };
     }else
     {
         asset = new Asset
         {
             Name = assetDto.Name,
-            Type = type
+            Type = type,
+            Notes = assetDto.Name
         };
     }
 
@@ -134,28 +139,24 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
     // string length checks
     if (asset.Name != null && asset.Name.Length > 100) return Results.BadRequest();
     if (asset.Notes != null && asset.Notes.Length > 2000) return Results.BadRequest();
-    if (asset.AssetTypeValue != null && asset.AssetTypeValue.Length > 100) return Results.BadRequest();
-    if (asset.PurchaseLink != null && asset.PurchaseLink.Length > 2000) return Results.BadRequest();
+    if (asset.TypeValue != null && asset.TypeValue.Length > 100) return Results.BadRequest();
 
     // trim whitespace from start and end of strings
     if (asset.Name != null) asset.Name = asset.Name.Trim();
-    if (asset.PurchaseLink != null) asset.PurchaseLink = asset.PurchaseLink.Trim();
     if (asset.Notes != null) asset.Notes = asset.Notes.Trim();
 
     // make empty strings null
     if (asset.Name == "") asset.Name = null;
-    if (asset.PurchaseLink == "") asset.PurchaseLink = null;
     if (asset.Notes == "") asset.Notes = null;
 
     // update strings
     if (asset.Name != null) currentAsset.Name = asset.Name;
-    currentAsset.PurchaseLink = asset.PurchaseLink;
     currentAsset.Notes = asset.Notes;
 
-    if (asset.AssetTypeValue != null)
+    if (asset.TypeValue != null)
     {
         // update type
-        AssetType type = Enum.Parse<AssetType>(asset.AssetTypeValue);
+        AssetType type = Enum.Parse<AssetType>(asset.TypeValue);
 
         if (currentAsset.Type == AssetType.PC && type != AssetType.PC)
         {
@@ -201,25 +202,6 @@ app.MapPut("/assets/{id}", (int id, AssetUpdateDto asset, FliprDbContext db) =>
         if (transaction != null)
         {
             currentAsset.PurchaseTransactionId = asset.PurchaseTransactionId;
-        }
-        else
-        {
-            return Results.NotFound();
-        }
-    }
-
-    if (asset.ListingId == null)
-    {
-        // remove assocaited listing if it is not specified
-        currentAsset.ListingId = null;
-    }
-    else
-    {
-        // update associated listing
-        Listing? listing = db.Listings.Find(asset.ListingId);
-        if (listing != null)
-        {
-            currentAsset.ListingId = asset.ListingId;
         }
         else
         {
@@ -371,17 +353,17 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
         foreach (AssetCreationDto newAsset in NewAssetsDtos)
         {
             // create an asset
-            if (newAsset.Name == null || newAsset.AssetTypeValue == null) return Results.BadRequest();
+            if (newAsset.Name == null || newAsset.TypeValue == null) return Results.BadRequest();
 
             // string length checks
             if (newAsset.Name.Length > 100) return Results.BadRequest();
-            if (newAsset.AssetTypeValue.Length > 100) return Results.BadRequest();
+            if (newAsset.TypeValue.Length > 100) return Results.BadRequest();
 
             // trim whitespace
             newAsset.Name = newAsset.Name.Trim();
             if (newAsset.Name == "") return Results.BadRequest();
 
-            AssetType type = Enum.Parse<AssetType>(newAsset.AssetTypeValue);
+            AssetType type = Enum.Parse<AssetType>(newAsset.TypeValue);
 
             // Asset should not be a PC
             if (type == AssetType.PC) return Results.BadRequest();
@@ -482,23 +464,19 @@ app.MapGet("/builds/{build_id}/assets", (int build_id, FliprDbContext db) =>
     Build? build = db.Builds.Find(build_id);
     if (build == null) return Results.NotFound();
 
-    var assets = db.Assets
+    List<Asset> assets = db.Assets
                     .Where(x => x.BuildId != null && x.BuildId == build_id)
-                    .Select(x => new
-                    {
-                        x.Id,
-                        x.Name,
-                        x.Type,
-                        x.PurchaseLink,
-                        x.BuildId,
-                        x.PurchaseTransactionId,
-                        x.ListingId,
-                        x.Notes
-                    })
                     .OrderBy(x => x.Id)
                     .ToList();
 
-    return Results.Ok(assets);
+    List<AssetDto> assetDtos = [];
+
+    foreach (Asset asset in assets)
+    {
+        assetDtos.Add(asset.ToAssetDto());
+    }
+
+    return Results.Ok(assetDtos);
 });
 
 app.MapPost("/builds/{build_id}/assets", (int build_id, List<int> asset_ids, FliprDbContext db) =>

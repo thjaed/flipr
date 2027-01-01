@@ -18,6 +18,7 @@ import {
   type EmbeddedTransactionForm,
 } from "./EmbeddedTransactionFields";
 import { getEmbeddedTransactionCreationDto } from "@/helpers/transactions";
+import { Notes } from "./Notes";
 
 interface AssetCreationFlyoutProps {
   open: boolean;
@@ -31,6 +32,7 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
   const [selectedAssetTypeValue, setSelectedAssetTypeValue] = useState<
     string | null
   >(null);
+  const [notes, setNotes] = useState("");
 
   const [transactionEnabled, setTransactionEnabled] = useState(false);
   const [errors, setErrors] = useState<EmbeddedTransactionErrors>({}); // TODO: add asset creation errors
@@ -79,7 +81,8 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
         const asset: AssetCreationDto = {
           name: assetInput,
           buildId: selectedBuildId ? Number(selectedBuildId) : null,
-          assetTypeValue: selectedAssetTypeValue,
+          notes: notes,
+          typeValue: selectedAssetTypeValue,
           newTransaction: newTransaction,
         };
 
@@ -188,6 +191,12 @@ export default function AssetCreationFlyout(props: AssetCreationFlyoutProps) {
                 onErrorsChange={(e) => setErrors(e)}
               />
             )}
+
+            <Notes
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Type your notes for this asset here."
+            />
           </div>
           <div className="mt-auto flex justify-end">
             <Button

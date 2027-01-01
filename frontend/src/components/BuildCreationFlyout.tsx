@@ -66,16 +66,18 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
       const newPC: AssetCreationDto = {
         buildId: null, // build assignment is handled by backend (value needed for type)
         newTransaction: null,
+        notes: null,
         name: pcNameInput,
-        assetTypeValue: "PC",
+        typeValue: "PC",
       };
       let assetDtos: AssetCreationDto[] = [];
       for (let a of newAssets) {
         const dto: AssetCreationDto = {
           buildId: null,
           newTransaction: null,
+          notes: null,
           name: a.name,
-          assetTypeValue: a.assetTypeValue,
+          typeValue: a.assetTypeValue,
         };
         assetDtos.push(dto);
       }

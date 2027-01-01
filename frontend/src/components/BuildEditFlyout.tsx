@@ -20,7 +20,7 @@ export default function BuildEditFlyout(props: BuildEditFlyoutProps) {
   const [noteInput, setNoteInput] = useState<string>("");
   const [selectedAssetIds, setSelectedAssetIds] = useState<number[]>([]);
 
-  const assets = props.assets.filter((x) => x.assetTypeValue !== "PC");
+  const assets = props.assets.filter((x) => x.type.value !== "PC");
 
   async function handleBuildUpdate() {
     try {

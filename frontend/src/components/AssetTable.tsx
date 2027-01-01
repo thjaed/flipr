@@ -22,7 +22,7 @@ type BuildGroup = {
 };
 
 function renderAsset({ asset, indent, onClick }: RenderAssetProps) {
-  const Icon = getAssetIcon(asset.assetTypeValue);
+  const Icon = getAssetIcon(asset.type.value);
 
   return (
     <TableRow key={asset.id} className="hover:cursor-pointer" onClick={onClick}>
@@ -34,7 +34,7 @@ function renderAsset({ asset, indent, onClick }: RenderAssetProps) {
           <p
             className={clsx(
               "font-medium",
-              asset.assetTypeValue === "PC" && "font-semibold",
+              asset.type.value === "PC" && "font-semibold",
             )}
           >
             {asset.name}
@@ -43,11 +43,11 @@ function renderAsset({ asset, indent, onClick }: RenderAssetProps) {
       </TableCell>
 
       <TableCell>
-        <p className="text-muted-foreground">{asset.assetTypeLabel}</p>
+        <p className="text-muted-foreground">{asset.type.value}</p>
       </TableCell>
 
       <TableCell className="text-right whitespace-nowrap text-muted-foreground">
-        {asset.assetTypeValue !== "PC" &&
+        {asset.type.value !== "PC" &&
           (asset.buildSummary ? (
             <p>Assigned to {asset.buildSummary.pcName}</p>
           ) : (
@@ -72,11 +72,11 @@ export function AssetTable(props: AssetTableProps) {
         if (group) {
           // add this asset to the group
           // set PC to this asset if it is a PC else add it to components
-          asset.assetTypeValue === "PC"
+          asset.type.value === "PC"
             ? (group.pc = asset)
             : group.components.push(asset);
         } else {
-          if (asset.assetTypeValue === "PC") {
+          if (asset.type.value === "PC") {
             // make a new group with this PC
             grouped.push({
               buildId: asset.buildSummary.buildId,

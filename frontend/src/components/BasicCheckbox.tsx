@@ -11,7 +11,7 @@ export function BasicCheckbox(props: BasicCheckboxProps) {
   const id = useId();
 
   return (
-    <FieldGroup>
+    <FieldGroup className="hover:cursor-pointer">
       <Field orientation="horizontal">
         <Checkbox id={id} name={props.label} onCheckedChange={props.onCheckedChange} checked={props.checked} />
         <FieldLabel className="text-sm" htmlFor={id}>

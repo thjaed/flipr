@@ -23,7 +23,6 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
   const [selectedBuildId, setSelectedBuildId] = useState<string>("");
 
   const [nameInput, setNameInput] = useState<string>("");
-  const [purchaseLinkInput, setPurhcaseLinkInput] = useState<string>("");
   const [noteInput, setNoteInput] = useState<string>("");
 
   async function handleAssetDeletion() {
@@ -41,15 +40,15 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
   async function handleAssetUpdate() {
     try {
       if (props.asset && selectedTypeValue) {
-        let buildId;
+        let buildId: number | null = null;
         if (selectedBuildId !== "") {
-          buildId = selectedBuildId;
+          buildId = Number(selectedBuildId);
         }
         const asset: AssetUpdateDto = {
           name: nameInput,
           buildId: buildId,
-          assetTypeValue: selectedTypeValue,
-          purchaseLink: purchaseLinkInput,
+          typeValue: selectedTypeValue,
+          purchaseTransactionId: props.asset.purchaseTransactionId, // TODO: add ability to change transaction
           notes: noteInput,
         };
 
@@ -87,7 +86,6 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
     if (props.asset) {
       // populate input boxes
       setNameInput(props.asset.name);
-      setPurhcaseLinkInput(props.asset.purchaseLink ?? "");
       setNoteInput(props.asset.notes ?? "");
     }
   }, [props.asset]);
@@ -95,7 +93,7 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
   useEffect(() => {
     if (props.asset && assetTypes.length > 0) {
       // set selected asset type
-      setSelectedTypeValue(props.asset.assetTypeValue);
+      setSelectedTypeValue(props.asset.type.value);
     }
   }, [props.asset, assetTypes]);
 
@@ -140,7 +138,7 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
             </select>
           </span>
 
-          {props.asset && props.asset.assetTypeValue != "PC" && (
+          {props.asset && props.asset.type.value != "PC" && (
             <span className="flex gap-3 items-center">
               <label>Assigned Build</label>
               <select
@@ -160,15 +158,6 @@ export default function AssetEditFlyout(props: AssetEditFlyoutProps) {
               </select>
             </span>
           )}
-
-          <span className="flex gap-3 items-center">
-            <label>Purchase Link</label>
-            <input
-              onChange={(e) => setPurhcaseLinkInput(e.target.value)}
-              value={purchaseLinkInput}
-              className="flex-1 p-1 border border-neutral-600"
-            ></input>
-          </span>
 
           <div className="flex flex-col gap-1">
             <p>Notes</p>

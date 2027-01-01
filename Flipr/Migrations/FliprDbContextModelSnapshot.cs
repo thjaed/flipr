@@ -16,7 +16,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221151405_UpdateTransactionTypes";
+    public override string LastMigrationId => "20270101212028_RemoveListingAndLinkFromAsset";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -46,9 +46,6 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.Property<string>("Notes")
-                    .HasColumnType("text");
-
-                b.Property<string>("PurchaseLink")
                     .HasColumnType("text");
 
                 b.Property<int?>("PurchaseTransactionId")
@@ -168,8 +165,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ListingId")
                     .IsUnique();
 
-                b.HasIndex("TransactionId")
-                    .IsUnique();
+                b.HasIndex("TransactionId");
 
                 b.ToTable("Sales");
             });
@@ -209,7 +205,7 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                     .WithMany("Assets")
                     .HasForeignKey("BuildId");
 
-                b.HasOne("Flipr.Models.Listing", "Listing")
+                b.HasOne("Flipr.Models.Listing", null)
                     .WithMany("Assets")
                     .HasForeignKey("ListingId");
 
@@ -218,8 +214,6 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("PurchaseTransactionId");
 
                 b.Navigation("Build");
-
-                b.Navigation("Listing");
 
                 b.Navigation("PurchaseTransaction");
             });
@@ -231,8 +225,8 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("Flipr.Models.Sale", "ListingId");
 
                 b.HasOne("Flipr.Models.Transaction", "Transaction")
-                    .WithOne("Sale")
-                    .HasForeignKey("Flipr.Models.Sale", "TransactionId")
+                    .WithMany()
+                    .HasForeignKey("TransactionId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -256,8 +250,6 @@ partial class FliprDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Flipr.Models.Transaction", b =>
             {
                 b.Navigation("PurchaseAssets");
-
-                b.Navigation("Sale");
             });
 #pragma warning restore 612, 618
     }
