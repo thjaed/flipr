@@ -6,12 +6,16 @@ import { getAssetTypes } from "../api/assets";
 import type { BuildCreationDto } from "../models/Build";
 import Flyout from "./Flyout";
 import { Plus, Trash } from "lucide-react";
-import { InputField } from "./ui/InputField";
-import { DatePicker } from "./DatePicker";
-import { CurrencyInput } from "./CurrencyInput";
 import { BasicCheckbox } from "./BasicCheckbox";
-import { type EmbeddedTransactionCreationDto } from "@/models/Transaction";
-import { format } from "date-fns";
+import {
+  type EmbeddedTransactionCreationDto,
+  type EmbeddedTransactionErrors,
+} from "@/models/Transaction";
+import {
+  EmbeddedTransactionFields,
+  type EmbeddedTransactionForm,
+} from "./EmbeddedTransactionFields";
+import { getEmbeddedTransactionCreationDto } from "@/helpers/transactions";
 
 interface BuildCreationFlyoutProps {
   open: boolean;
@@ -41,10 +45,12 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
   const nextTempId = useRef(0);
 
   const [transactionEnabled, setTransactionEnabled] = useState(false);
-  const [errors, setErrors] = useState<CreationErrors>({});
-  const [memo, setMemo] = useState("");
-  const [amount, setAmount] = useState<number | null>(null);
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [errors, setErrors] = useState<EmbeddedTransactionErrors>({}); // TODO: add asset creation errors
+  const [transaction, setTransaction] = useState<EmbeddedTransactionForm>({
+    memo: "",
+    amount: null,
+    date: null,
+  });
 
   function close() {
     setSelectedAssetIds([]);
@@ -73,32 +79,24 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
         };
         assetDtos.push(dto);
       }
-      let transaction: EmbeddedTransactionCreationDto | null = null;
-      if (transactionEnabled) {
-        if (!memo) {
-          setErrors({ memo: "Memo is required." });
-          return;
-        }
-        if (!amount) {
-          setErrors({ amount: "Amount is required." });
-          return;
-        }
-        if (!date) {
-          setErrors({ date: "Date is required." });
-          return;
-        }
 
-        transaction = {
-          memo: memo,
-          amount: Math.abs(amount) * -1,
-          date: format(date.toDateString(), "yyyy-MM-dd"),
-        };
+      let newTransaction: EmbeddedTransactionCreationDto | null = null;
+      if (transactionEnabled) {
+        const validate = getEmbeddedTransactionCreationDto(transaction);
+
+        if (validate.errors) {
+          setErrors(validate.errors);
+          return;
+        } else {
+          newTransaction = validate.transaction;
+        }
       }
+
       const build: BuildCreationDto = {
         newPC: newPC,
         assetIds: selectedAssetIds,
         newAssets: assetDtos,
-        newTransaction: transaction,
+        newTransaction: newTransaction,
       };
       await createBuild(build);
       props.onBuildCreation();
@@ -126,11 +124,20 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
 
   useEffect(() => {
     if (transactionEnabled && pcNameInput.length > 0 && newAssets.length > 0) {
-      setMemo(`Purchased ${pcNameInput} with components`);
+      setTransaction({
+        ...transaction,
+        memo: `Purchased ${pcNameInput} with components`,
+      });
     } else if (transactionEnabled && pcNameInput.length > 0) {
-      setMemo(`Purchased ${pcNameInput} with no components`)
+      setTransaction({
+        ...transaction,
+        memo: `Purchased ${pcNameInput} with no components`,
+      });
     } else if (transactionEnabled) {
-      setMemo("");
+      setTransaction({
+        ...transaction,
+        memo: "",
+      });
     }
   }, [pcNameInput, transactionEnabled, newAssets]);
 
@@ -239,46 +246,12 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
           />
 
           {transactionEnabled && (
-            <div className="flex flex-col gap-4">
-              <InputField
-                value={memo}
-                onChange={(e) => {
-                  setMemo(e.target.value);
-                  setErrors((prev) => ({
-                    ...prev,
-                    memo: undefined,
-                  }));
-                }}
-                error={errors.memo}
-                label="Memo"
-                description="A short description of this transaction."
-              />
-
-              <span className="flex items-start gap-4">
-                <DatePicker
-                  error={errors.date}
-                  onChange={(value) => {
-                    setDate(value);
-                    setErrors((prev) => ({
-                      ...prev,
-                      date: undefined,
-                    }));
-                  }}
-                  value={date}
-                />
-                <CurrencyInput
-                  error={errors.amount}
-                  value={amount}
-                  onChange={(value) => {
-                    setAmount(value);
-                    setErrors((prev) => ({
-                      ...prev,
-                      amount: undefined,
-                    }));
-                  }}
-                />
-              </span>
-            </div>
+            <EmbeddedTransactionFields
+              transaction={transaction}
+              onTransactionChange={(t) => setTransaction(t)}
+              errors={errors}
+              onErrorsChange={(e) => setErrors(e)}
+            />
           )}
         </div>
         <div className="mt-4 flex justify-end">

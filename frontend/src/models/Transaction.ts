@@ -41,3 +41,10 @@ export interface EmbeddedTransactionCreationDto {
     date: string,
     amount: number
 }
+
+export interface EmbeddedTransactionErrors {
+  form?: string;
+  memo?: string;
+  amount?: string;
+  date?: string;
+}

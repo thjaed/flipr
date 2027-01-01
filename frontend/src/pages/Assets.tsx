@@ -54,7 +54,7 @@ export default function Assets() {
                 setEditingAsset(asset);
               }}
             />
-          ) : (
+          ) : assets && (
             <div className="flex flex-col gap-12 items-center justify-center h-[60vh]">
               <PackageQuestionMark size={64} />
               <p className="text-lg">
