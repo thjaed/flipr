@@ -348,7 +348,7 @@ app.MapPost("/builds", (BuildCreationDto buildDto, FliprDbContext db) =>
     List<AssetCreationDto> NewAssetsDtos = buildDto.NewAssets;
     List<Asset> NewAssets = [];
 
-    if (NewAssets.Count() > 0)
+    if (buildDto.NewAssets.Count > 0)
     {
         // create new assets and assign them to this build
         foreach (AssetCreationDto newAsset in NewAssetsDtos)

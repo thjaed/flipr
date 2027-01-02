@@ -50,6 +50,7 @@ export default function BuildCreationFlyout(props: BuildCreationFlyoutProps) {
     memo: "",
     amount: null,
     date: null,
+    url: null,
   });
 
   function close() {
